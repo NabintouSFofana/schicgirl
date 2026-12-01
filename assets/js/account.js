@@ -240,7 +240,36 @@
         .then(function () { return !!on; });
     },
 
-    /* Passerelle vers le forum : le forum est sur un autre sous-domaine et
+    /* Liens temporaires vers les fichiers PRIVES de la BD (bucket
+       « bd-cercle », episodes reserves au Cercle). Supabase ne signe que
+       si has_forum_access() repond oui pour la personne connectee : voir
+       supabase/BD - episodes du Cercle. Renvoie { chemin: url } ; un
+       fichier refuse ou absent n'apparait pas dans la reponse. */
+    bdSignedUrls: function (paths, seconds) {
+      if (!API.isLoggedIn()) return Promise.reject(new Error("non connectee"));
+      return authed(function (token) {
+        return fetch(SB_URL + "/storage/v1/object/sign/bd-cercle", {
+          method: "POST",
+          headers: { apikey: SB_KEY, Authorization: "Bearer " + token,
+                     "Content-Type": "application/json" },
+          body: JSON.stringify({ expiresIn: seconds || 3600, paths: paths })
+        }).then(function (r) {
+          if (!r.ok) return r.text().then(function (t) {
+            throw new Error((r.status === 401 ? "401 " : "") + t.slice(0, 200));
+          });
+          return r.json();
+        });
+      }).then(function (rows) {
+        var out = {};
+        (rows || []).forEach(function (x) {
+          if (x && x.signedURL && !x.error)
+            out[x.path] = SB_URL + "/storage/v1" + x.signedURL;
+        });
+        return out;
+      });
+    },
+
+    /* Passerelle vers le forum :le forum est sur un autre sous-domaine et
        ne partage donc pas le localStorage. On lui passe la session dans le
        fragment (#), qui n'est jamais envoye au serveur ni journalise. */
     forumUrl: function () {
