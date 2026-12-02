@@ -46,3 +46,24 @@ comme les épisodes 1 et 2. Les planches sont lisibles avec un compte gratuit.
   qu'elle a téléchargé. Aucun site ne peut empêcher ça.
 - Quand l'accès d'une membre expire (`access_until`), elle ne peut plus
   ouvrir les épisodes.
+
+## Le livre papier sur Amazon (Tome 1)
+
+La section « Le livre papier » est en bas de la page `bd/index.html`.
+Elle reste **cachée** tant qu'aucun lien n'est rempli.
+
+Quand KDP valide un livre, copie son lien Amazon (la page du livre, du type
+`https://www.amazon.fr/dp/XXXXXXXXXX`) dans la liste `LIVRE` du script :
+
+```
+var LIVRE = {
+  fr: [ { pays: "amazon.fr", url: "https://www.amazon.fr/dp/..." }, ... ],
+  en: [ { pays: "amazon.com", url: "https://www.amazon.com/dp/..." }, ... ]
+};
+```
+
+- `fr` = le livre français, `en` = le livre anglais. Un bouton par lien rempli.
+- Les liens laissés vides n'affichent rien. Si un seul livre est validé,
+  la carte annonce que l'autre version « arrive bientôt ».
+- Couvertures : `assets/bd/tome1-couverture-fr.jpg` et `-en.jpg`. Elles viennent
+  des PDF de `BD\8 - TOME 1 - Livre KDP`. Si la couverture change, il faut les refaire.
