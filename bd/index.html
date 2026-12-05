@@ -150,7 +150,33 @@
     border-radius:var(--r);overflow:hidden;box-shadow:var(--shadow);
     min-height:200px;
   }
-  .sheetbox img{display:block;width:100%;height:auto}
+  .sheetbox{display:flex;justify-content:center}
+  /* La planche tient toujours dans l'ecran : plus besoin de dezoomer. */
+  .sheetbox img{display:block;width:auto;height:auto;max-width:100%;
+    max-height:calc(100vh - 150px);max-height:calc(100svh - 150px);touch-action:pan-y pinch-zoom}
+  .pager .plein-btn{font-size:13px}
+  /* Fleches sur la planche (et clic sur la moitie gauche / droite de l'image) */
+  .sheetbox img{cursor:pointer}
+  .fleche{position:absolute;top:50%;transform:translateY(-50%);z-index:2;
+    width:46px;height:46px;border-radius:50%;border:0;cursor:pointer;
+    background:rgba(43,33,26,.55);color:#fff;font-size:30px;line-height:44px;padding:0;
+    box-shadow:0 4px 14px -6px rgba(0,0,0,.5);transition:background .15s, opacity .15s}
+  .fleche:hover{background:rgba(43,33,26,.85)}
+  .fleche:focus-visible{outline:2px solid var(--gold-deep);outline-offset:2px}
+  .fleche:disabled{opacity:0;pointer-events:none}
+  .fleche.gauche{left:10px}.fleche.droite{right:10px}
+  @media(max-width:640px){.fleche{width:38px;height:38px;font-size:24px;line-height:36px}
+    .fleche.gauche{left:4px}.fleche.droite{right:4px}}
+  /* Mode plein ecran (ou « lecture » sur iPhone, qui ne permet pas le vrai plein ecran) */
+  .reader.plein{position:fixed;inset:0;z-index:1000;max-width:none;margin:0;
+    background:#1e1610;display:flex;flex-direction:column;justify-content:center;padding:10px 10px 6px}
+  .reader.plein .sheetbox{background:transparent;border:0;box-shadow:none;border-radius:0;min-height:0;flex:1}
+  .reader.plein .sheetbox img{max-height:calc(100vh - 70px);max-height:calc(100dvh - 70px);align-self:center}
+  .reader.plein .pager{margin-top:8px}
+  .reader.plein .pager .count{color:#f6e3c4}
+  .reader.plein .pager .btn{background:#f6e3c4;color:#2b211a;border-color:#f6e3c4}
+  .reader.plein .dots{display:none}
+  body.lecture{overflow:hidden}
   .sheetbox img[hidden]{display:none}
   .sheetbox .msg{padding:60px 20px;text-align:center;color:var(--muted);font-size:14.5px}
   .pager{
@@ -316,6 +342,8 @@
       <div class="sheetbox">
         <img id="sheet" src="" alt="">
         <div class="msg" id="sheetMsg" hidden></div>
+        <button type="button" class="fleche gauche" id="flecheG" aria-label="Page précédente">‹</button>
+        <button type="button" class="fleche droite" id="flecheD" aria-label="Page suivante">›</button>
       </div>
       <div class="pager">
         <button class="btn btn-ghost btn-sm" id="prev"
@@ -323,6 +351,8 @@
         <span class="count" id="count"></span>
         <button class="btn btn-ghost btn-sm" id="next"
                 data-fr="Suivante →" data-en="Next →">Suivante →</button>
+        <button class="btn btn-ghost btn-sm plein-btn" id="plein" type="button"
+                data-fr="⛶ Plein écran" data-en="⛶ Full screen">⛶ Plein écran</button>
       </div>
       <div class="dots" id="dots"></div>
     </div>
@@ -662,6 +692,10 @@
     var bN = document.getElementById("next"), bP = document.getElementById("prev");
     bP.disabled = (prem && ep === 0);
     bN.disabled = (der && ep === EPISODES.length - 1);
+    document.getElementById("flecheG").disabled = bP.disabled;
+    document.getElementById("flecheD").disabled = bN.disabled;
+    document.getElementById("flecheG").setAttribute("aria-label", T("Page précédente", "Previous page"));
+    document.getElementById("flecheD").setAttribute("aria-label", T("Page suivante", "Next page"));
     bN.textContent = (der && ep < EPISODES.length - 1)
       ? nomEp(EPISODES[ep + 1]) + (EPISODES[ep + 1].cercle && acces !== true ? " 🔒" : "") + " →"
       : T("Suivante →", "Next →");
@@ -695,12 +729,56 @@
 
   document.getElementById("prev").addEventListener("click", function () { avance(-1); });
   document.getElementById("next").addEventListener("click", function () { avance(1); });
+  document.getElementById("flecheG").addEventListener("click", function () { avance(-1); });
+  document.getElementById("flecheD").addEventListener("click", function () { avance(1); });
+  document.getElementById("sheet").addEventListener("click", function (ev) {
+    var r = this.getBoundingClientRect();
+    avance(ev.clientX - r.left < r.width / 2 ? -1 : 1);
+  });
   document.addEventListener("keydown", function (e) {
     if (!lisible(episode())) return;
     if (/^(INPUT|TEXTAREA|SELECT)$/.test((e.target && e.target.tagName) || "")) return;
     if (e.key === "ArrowLeft")  { avance(-1); }
     if (e.key === "ArrowRight") { avance(1); }
+    if (e.key === "Escape" && estPlein()) { pleinEcran(false); }
   });
+
+  /* ── PLEIN ECRAN ──────────────────────────────────────────────
+     Vrai plein ecran quand le navigateur le permet ; sinon (iPhone)
+     la liseuse couvre simplement toute la page. */
+  var lecteur = document.querySelector(".reader");
+  function estPlein() { return lecteur.classList.contains("plein"); }
+  function libellePlein() {
+    document.getElementById("plein").textContent = estPlein()
+      ? T("✕ Fermer", "✕ Close") : T("⛶ Plein écran", "⛶ Full screen");
+  }
+  function pleinEcran(oui) {
+    lecteur.classList.toggle("plein", oui);
+    document.body.classList.toggle("lecture", oui);
+    try {
+      if (oui && lecteur.requestFullscreen && !document.fullscreenElement) lecteur.requestFullscreen().catch(function () {});
+      if (!oui && document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(function () {});
+    } catch (er) {}
+    libellePlein();
+  }
+  document.getElementById("plein").addEventListener("click", function () { pleinEcran(!estPlein()); });
+  document.addEventListener("fullscreenchange", function () {
+    if (!document.fullscreenElement && estPlein()) pleinEcran(false);
+  });
+
+  /* Glisser le doigt a gauche / a droite sur la planche pour tourner la page. */
+  var x0 = null, y0 = null;
+  var boite = document.querySelector(".sheetbox");
+  boite.addEventListener("touchstart", function (e) {
+    if (e.touches.length !== 1) { x0 = null; return; }
+    x0 = e.touches[0].clientX; y0 = e.touches[0].clientY;
+  }, { passive: true });
+  boite.addEventListener("touchend", function (e) {
+    if (x0 === null) return;
+    var dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0;
+    x0 = null;
+    if (Math.abs(dx) > 50 && Math.abs(dx) > 1.5 * Math.abs(dy)) avance(dx < 0 ? 1 : -1);
+  }, { passive: true });
 
   /* ── TOUT REDESSINER ──────────────────────────────────────── */
   function tout() {
@@ -710,7 +788,7 @@
     montre("gate", !ok && !e.cercle);
     montre("verrou", !ok && e.cercle);
     montre(document.querySelector("[data-membres]"), ok);
-    if (!ok) { if (e.cercle) peindreVerrou(); return; }
+    if (!ok) { if (lecteur && estPlein()) pleinEcran(false); if (e.cercle) peindreVerrou(); return; }
 
     peindreTelech();
     peindre();
@@ -825,7 +903,7 @@
 
   verifierAcces();
   peindreLivre();
-  SGSite.onLang(function () { tout(); peindreAvis(); peindreLivre(); });
+  SGSite.onLang(function () { tout(); peindreAvis(); peindreLivre(); libellePlein(); });
 
   var y = document.getElementById("year");
   if (y) y.textContent = new Date().getFullYear();
