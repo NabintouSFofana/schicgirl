@@ -4,7 +4,7 @@
 <img width="1656" height="873" alt="image" src="https://github.com/user-attachments/assets/fd3c7bff-03ef-4a56-806d-63fb1d9e28ed" />
 
 
-A complete, bilingual (🇫🇷 / 🇬🇧) digital storefront and toolset for a Type 4 natural-hair brand — built as hand-written HTML/CSS/JavaScript, with no framework and no build step.
+A complete, bilingual (🇫🇷 / 🇬🇧) digital storefront and toolset for a Type 4 natural-hair brand — built with HTML, CSS and JavaScript, with no framework and no build step.
 
 **Live:** https://schicgirl.me 
 > Every page is a single, self-contained `.html` file. Open it, refresh the tab, see the change. The whole site deploys as static files, yet it still does real work: lead capture, booking, an AI hair assistant, diagnostics, and a bilingual product catalog.
@@ -65,7 +65,8 @@ It's intentionally low-tech: static files that host anywhere and edit in minutes
 ## Stack
 
 - **HTML, CSS, vanilla JavaScript** — no framework, no bundler, no `node_modules`.
-- **Supabase** — stores and serves customer reviews (`index.html`, `review.html`).
+- **Supabase** — PostgreSQL database and authentication: customer reviews, the members' community forum (`forum/`), and the premium learning studio (`le-studio-premium.html`). Access is controlled with row-level security.
+- **Supabase Edge Function** (TypeScript) — `supabase/functions/send-welcome/` sends the automatic welcome email.
 - **Google Apps Script + Google Sheets** — a free serverless backend for signups and chat leads; the script is configured per deployment and kept out of the repo.
 - **Anthropic Claude API** — powers the CoilCare AI assistant (key stays client-side).
 - **GitHub Pages** — static hosting on the `schicgirl.me` custom domain, including the self-hosted guide PDFs.
@@ -92,7 +93,8 @@ The brand serves the French-speaking West African diaspora first, English second
 - **Static front end, real backends.** The pages are static, but lead capture, reviews, and chat persistence run through Supabase and Google Apps Script — no server to maintain.
 - **Every tool has an admin twin.** Public page collects; admin dashboard manages. Dashboards run on `localStorage` with JSON export/import so data is portable.
 - **Customer data never ships.** `.gitignore` blocks every exported leads/bookings/subscribers JSON from being committed. `amazon-data.json` is the one data file tracked on purpose — it's the public product catalog the affiliate page loads at runtime.
-- **Secrets stay out of the repo.** API keys and Supabase/Apps Script credentials are configured per deployment, never hard-committed.
+- **Members area with database-enforced access.** Login and sessions use Supabase Auth. A single wrapper in `assets/js/account.js` renews the session token shortly before it expires and retries a request once if the server answers 401. Forum access follows a membership end date stored on each profile, and the database's row-level security policies check it, so the rules do not depend on the web page alone.
+- **Secrets stay out of the repo.** The Supabase public (anon) key is in the front end by design, because row-level security protects the data. No service-role keys, private API keys or Apps Script credentials are committed; those are configured per deployment. The database setup scripts for the members area are kept outside this repo.
 
 ---
 
@@ -101,7 +103,7 @@ The brand serves the French-speaking West African diaspora first, English second
 No build step. Clone and serve the folder with any static server:
 
 ```bash
-git clone https:///schicgirl.git
+git clone https://github.com/NabintouSFofana/schicgirl.git
 cd schicgirl
 python3 -m http.server 8000
 # open http://localhost:8000/index.html
@@ -115,11 +117,11 @@ Pages that load assets or data files (covers, `amazon-data.json`) expect to be s
 
 Code is MIT. Brand, content, copy, and visual identity are **All Rights Reserved** — see [`LICENSE`](./LICENSE).
 
-© 2024–2026 Schicgirl™
+Code and site © 2024–2026 **Nabintou S. Fofana**. Schicgirl™ brand and content: all rights reserved.
 
 ---
 
 ## About
 
-Built and maintained by **Schicgirl** — software-engineering student and the full-stack developer behind Schicgirl™.
-[Portfolio](https://schicgirl.me) · contacte.schicgirl@gmail.com
+Designed, built, and maintained by **Nabintou S. Fofana** — software-engineering student at UT Dallas and the full-stack developer behind Schicgirl™.
+[Portfolio](https://nabintousfofana.github.io/portfolio/) · [GitHub](https://github.com/NabintouSFofana) · [LinkedIn](https://www.linkedin.com/in/nabintousfofana) · contacte.schicgirl@gmail.com
