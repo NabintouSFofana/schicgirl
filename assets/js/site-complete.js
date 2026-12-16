@@ -68,7 +68,9 @@
   var IMG_ERR = ' onerror="sgImgFallback(this)"';
 
   /* ── Langue ─────────────────────────────────────────────── */
-  var LANG = "fr";
+  /* Sans choix enregistre, on part de la langue de la page : les pages
+     /en/ demarrent en anglais (prix, bouton et lien de paiement). */
+  var LANG = document.documentElement.lang === "en" ? "en" : "fr";
   try {
     var saved = localStorage.getItem("sg_lang");
     if (saved === "fr" || saved === "en") LANG = saved;
