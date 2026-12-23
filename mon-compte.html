@@ -194,6 +194,24 @@
   var state = { access: null, profile: null, trial: null };
   /* Essai de 7 jours : visible seulement avec ?essai=1 tant qu'il n'est pas
      ouvert a toutes. Pour l'ouvrir : ESSAI_OUVERT = true (ici et dans forum/). */
+  /* Retour de Selar apres un paiement : mon-compte.html?merci=1
+     On s'en souvient 3 jours, le temps que l'acces soit ouvert a la main.
+     Ca n'ouvre aucun acces : ca choisit seulement le message affiche. */
+  var MERCI = (function () {
+    try {
+      if (/[?&]merci=1/.test(location.search)) localStorage.setItem("sg_merci", String(Date.now()));
+      return Date.now() - Number(localStorage.getItem("sg_merci") || 0) < 3 * 864e5;
+    } catch (e) { return /[?&]merci=1/.test(location.search); }
+  })();
+  if (MERCI) tab = "signup";
+  function merciHtml(titre, texte) {
+    return '<div class="panel" style="text-align:center;margin-bottom:18px;border-color:var(--gold)">' +
+             '<h3>' + e(titre) + '</h3><p class="hint" style="margin:0">' + e(texte) + '</p>' +
+             '<p class="hint" style="margin:12px 0 0">' +
+               e(T("Rien après 24 h ? ", "Nothing after 24 hours? ")) +
+               '<a href="contact.html" style="color:var(--gold-deep);font-weight:600">' +
+               e(T("Écris-moi", "Email me")) + '</a></p></div>';
+  }
   var ESSAI_OUVERT = true;
   var ESSAI = ESSAI_OUVERT || /[?&]essai=1/.test(location.search);
 
@@ -283,6 +301,11 @@
              e(T("Le même compte ouvre Le Cercle, le forum privé et Le Studio Premium.",
                  "One account opens The Circle, the private forum and Studio Premium.")) +
            '</p></div>';
+
+    if (MERCI)
+      h += merciHtml(T("Merci, bienvenue dans Le Cercle", "Thank you, welcome to The Circle"),
+             T("Dernière étape : crée ton compte ici, avec le même email que ton paiement Selar. Déjà un compte ? Connecte-toi. J'ouvre ton accès au forum et au Studio, en général sous 24 h.",
+               "One last step: create your account here, with the same email you used on Selar. Already have an account? Sign in. I open your access to the forum and the Studio, usually within 24 hours."));
 
     h += '<div class="panel">';
     h += '<div class="tabs" role="tablist">' +
@@ -384,12 +407,15 @@
                  SGSite.fmtDate(String(tr.until).slice(0, 10)) +
                  T(". Ensuite l'accès s'arrête tout seul. Rien n'est prélevé.",
                    ". Then access stops by itself. Nothing is charged.")) + '</span></div>' +
+           (MERCI ? merciHtml(T("Merci pour ton paiement", "Thank you for your payment"),
+             T("Continue ton essai tranquillement. J'ajoute ton mois à la suite, en général sous 24 h.",
+               "Enjoy your trial. I add your month on top of it, usually within 24 hours.")) :
            '<div class="panel" style="text-align:center;margin-bottom:18px">' +
              '<p class="hint" style="margin:0 0 14px">' +
                e(T("Tu veux continuer après l'essai ? C'est 12 € par mois (environ 8 000 FCFA), et tu arrêtes quand tu veux.",
                    "Want to continue after the trial? It's $13 a month, and you cancel anytime.")) + '</p>' +
              '<a class="btn btn-ghost" href="le-cercle.html">' +
-               e(T("Continuer avec Le Cercle", "Continue with The Circle")) + '</a></div>';
+               e(T("Continuer avec Le Cercle", "Continue with The Circle")) + '</a></div>');
     } else if (active) {
       h += '<div class="status status-on"><span class="dot-ind"></span>' +
              '<b>' + e(T("Ton abonnement est actif", "Your membership is active")) + '</b>' +
@@ -398,6 +424,10 @@
                    SGSite.fmtDate(String(p.access_until).slice(0, 10))) + '</span>'
                : '') +
            '</div>';
+    } else if (state.access === false && MERCI) {
+      h += merciHtml(T("Merci, ton accès s'ouvre bientôt", "Thank you, your access opens soon"),
+             T("Ton compte est prêt. J'ouvre ton accès au forum et au Studio, en général sous 24 h. Vérifie juste que ton compte utilise le même email que ton paiement Selar : ",
+               "Your account is ready. I open your access to the forum and the Studio, usually within 24 hours. Just check that your account uses the same email you paid with on Selar: ") + (A.email() || "—"));
     } else if (state.access === false && ESSAI && state.trial && !tr.used) {
       h += '<div class="panel" style="text-align:center;margin-bottom:18px">' +
              '<h3>' + e(T("Essaie Le Cercle 7 jours", "Try The Circle for 7 days")) + '</h3>' +
@@ -746,7 +776,15 @@
     busy = false;
     if (!A.isLoggedIn()) { render(); return; }
     Promise.all([A.hasAccess(), A.getProfile().catch(function () { return null; }), A.trialStatus()])
-      .then(function (r) { state.access = r[0]; state.profile = r[1]; state.trial = r[2]; render(); })
+      .then(function (r) {
+        state.access = r[0]; state.profile = r[1]; state.trial = r[2];
+        /* acces paye ouvert : le message « Merci » a fait son travail */
+        if (MERCI && state.access === true && !(state.trial && state.trial.on_trial)) {
+          MERCI = false;
+          try { localStorage.removeItem("sg_merci"); } catch (e) {}
+        }
+        render();
+      })
       .catch(function () { render(); });
   }
 

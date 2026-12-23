@@ -1815,7 +1815,7 @@ textarea.fi{min-height:120px;resize:vertical;font-family:inherit}
           <p id="acc-help" style="font-size:13px;color:var(--brown-mid);line-height:1.6;margin-bottom:12px"></p>
           <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
             <input class="fi" type="email" id="acc-email" autocomplete="off" style="flex:1;min-width:220px" />
-            <select class="fi" id="acc-days" style="width:auto"><option value="30">30</option><option value="90">90</option><option value="7">7</option></select>
+            <select class="fi" id="acc-days" style="width:auto"><option value="35">35</option><option value="31">31</option><option value="7">7</option><option value="90">90</option></select>
             <button class="bcta" id="acc-btn" type="button"></button>
           </div>
           <div id="acc-msg" role="status" style="margin-top:10px;font-size:13px;line-height:1.6"></div>
@@ -7159,10 +7159,15 @@ function accessPanelInit(){
   const fr = LANG === 'fr';
   $('#acc-title').textContent = fr ? 'Ouvrir un accès' : 'Open access';
   $('#acc-help').textContent = fr
-    ? 'Tape l\'email de la cliente (celui de son paiement Selar), choisis les jours (30 pour un mois), puis clique. Si elle n\'a pas encore de compte, l\'accès s\'ouvrira tout seul quand elle le créera.'
-    : 'Type the customer\'s email (the one from her Selar payment), pick the days (30 for one month), then click. If she has no account yet, access opens by itself when she creates it.';
+    ? 'Tape l\'email de la cliente (celui de son paiement Selar), choisis les jours (35 pour un premier paiement, 31 pour un renouvellement), puis clique. Si elle n\'a pas encore de compte, l\'accès s\'ouvrira tout seul quand elle le créera.'
+    : 'Type the customer\'s email (the one from her Selar payment), pick the days (35 for a first payment, 31 for a renewal), then click. If she has no account yet, access opens by itself when she creates it.';
   $('#acc-email').placeholder = fr ? 'email@exemple.com' : 'email@example.com';
   $('#acc-btn').textContent = fr ? 'Ouvrir l\'accès' : 'Open access';
+  // 35 et 31 : un mois peut faire 31 jours, une abonnee a jour ne doit pas etre coupee
+  const joursTxt = fr
+    ? { 35:'35 jours · 1er paiement', 31:'31 jours · renouvellement', 7:'7 jours', 90:'90 jours' }
+    : { 35:'35 days · first payment', 31:'31 days · renewal', 7:'7 days', 90:'90 days' };
+  Array.from($('#acc-days').options).forEach(o => { o.textContent = joursTxt[o.value] || o.value; });
   $('#acc-btn').onclick = openAccessFromAdmin;
   loadPendingAccess();
 }
@@ -7181,7 +7186,7 @@ async function openAccessFromAdmin(){
   const fr = LANG === 'fr';
   const msg = $('#acc-msg'), btn = $('#acc-btn');
   const email = $('#acc-email').value.trim().toLowerCase();
-  const days = parseInt($('#acc-days').value, 10) || 30;
+  const days = parseInt($('#acc-days').value, 10) || 31;
   const show = (txt, ok) => { msg.style.color = ok ? '#2e7d4f' : '#c0392b'; msg.textContent = txt; };
   if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){ show(fr ? 'Cet email ne semble pas complet.' : 'This email looks incomplete.', false); return; }
   btn.disabled = true; show('…', true);
