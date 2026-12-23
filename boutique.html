@@ -282,7 +282,7 @@
       </div>
       <div class="cercle-prix">
         <div class="par" data-fr="À partir de" data-en="From">À partir de</div>
-        <div class="gros" id="cerclePrix">12€</div>
+        <div class="gros" id="cerclePrix">13 $</div>
         <div class="par" data-fr="par mois" data-en="per month">par mois</div>
         <div class="cfa2" id="cercleCfa">≈ 8 000 FCFA</div>
         <a class="btn btn-lg" id="cercleBtn" href="le-cercle.html"
@@ -468,7 +468,7 @@
 
   /* Le Cercle : prix et lien selon la langue */
   function peindreCercle() {
-    document.getElementById("cerclePrix").textContent = T("12€", "$13");
+    document.getElementById("cerclePrix").textContent = T("13 $", "$13");
     document.getElementById("cercleCfa").textContent  = T("≈ 8 000 FCFA", "≈ 8,000 CFA");
     document.getElementById("cercleBtn").setAttribute("href",
       T("le-cercle.html", "/en/the-circle/"));

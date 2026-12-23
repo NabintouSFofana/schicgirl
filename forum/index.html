@@ -7659,7 +7659,7 @@ async function setupTrial(){
   const fr = LANG === 'fr';
   const price = document.getElementById('pw-price');
   if(price) price.textContent = fr
-    ? '12 € par mois (environ 8 000 FCFA). Tu arrêtes quand tu veux.'
+    ? '13 $ par mois (environ 8 000 FCFA). Tu arrêtes quand tu veux.'
     : '$13 a month. Cancel anytime.';
   if(!ESSAI_OUVERT && !/[?&]essai=1/.test(location.search)) return;
   const box = document.getElementById('pw-trial'), btn = document.getElementById('pw-trial-btn'), note = document.getElementById('pw-trial-note');
@@ -7676,7 +7676,7 @@ async function setupTrial(){
     if(price) price.textContent = '';
     btn.textContent = fr ? 'Essayer 7 jours gratuits' : 'Try 7 days free';
     note.textContent = fr
-      ? '7 jours gratuits, sans carte. Ensuite : 12 € par mois (environ 8 000 FCFA) si tu veux continuer. Rien n\'est prélevé tout seul.'
+      ? '7 jours gratuits, sans carte. Ensuite : 13 $ par mois (environ 8 000 FCFA) si tu veux continuer. Rien n\'est prélevé tout seul.'
       : '7 free days, no card. After that: $13 a month if you want to continue. Nothing is charged automatically.';
     box.style.display = '';
     btn.onclick = async () => {

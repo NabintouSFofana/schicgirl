@@ -1,4 +1,4 @@
-var EBOOK = {"slug": "studio-premium", "img_fr": "assets/studio-premium-fr.webp", "img_en": "assets/studio-premium-en.webp", "url_fr": "/fr/le-cercle/", "url_en": "/en/the-circle/", "price_fr": "12€/mois", "price_en": "$13/mo", "price_cfa": "≈ 8 000 FCFA/mois", "cta_fr": "Rejoindre Le Cercle →", "cta_en": "Join The Circle →"};
+var EBOOK = {"slug": "studio-premium", "img_fr": "assets/studio-premium-fr.webp", "img_en": "assets/studio-premium-en.webp", "url_fr": "/fr/le-cercle/", "url_en": "/en/the-circle/", "price_fr": "13 $/mois", "price_en": "$13/mo", "price_cfa": "≈ 8 000 FCFA/mois", "cta_fr": "Rejoindre Le Cercle →", "cta_en": "Join The Circle →"};
   var LANG = "fr";
   function ab(p){ return (!p || p.charAt(0)==="/" || /^https?:/.test(p)) ? p : "/"+p.replace(/^\.?\//,""); }
   function T(o,k){ return LANG==="fr" ? (o[k+"_fr"]||o[k+"_en"]||"") : (o[k+"_en"]||o[k+"_fr"]||""); }
