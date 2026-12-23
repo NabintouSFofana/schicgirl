@@ -15,6 +15,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=DM+Sans:wght@400;500;600;700&display=swap" />
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="/assets/js/ingredients.js?v=20261223b"></script>
+<script src="/forum/lecons.js?v=20261223b"></script>
 <style>
 /* ════════════════════════════════════════════════════════════════
    SCHICGIRL™ — LE CERCLE / THE CIRCLE — v3.0 Clean Rebuild
@@ -1367,6 +1369,7 @@ textarea.fi{min-height:120px;resize:vertical;font-family:inherit}
       <div class="err" id="login-err"></div>
       <button type="submit" class="fbtn" id="login-btn" data-i18n="btn_login">Sign In →</button>
       <div class="aswitch"><span id="ana" data-i18n="no_acct">No account?</span> <a data-switch="register" id="anb" data-i18n="create_one">Create one here</a></div>
+      <div class="aswitch"><a href="/mon-compte.html" data-i18n="forgot_pw">Forgot your password?</a></div>
     </form>
 
     <!-- Register form -->
@@ -1665,7 +1668,7 @@ textarea.fi{min-height:120px;resize:vertical;font-family:inherit}
         <div class="sec-row">
           <div class="sec-head">
             <div class="sec-h" data-i18n="challenges_h">🏆 Hair Challenges</div>
-            <div class="sec-sub" data-i18n="challenges_sub">Build habits, earn points, transform your hair</div>
+            <div class="sec-sub" data-i18n="challenges_sub">One small habit at a time</div>
           </div>
         </div>
         <div class="cgrid" id="challenge-list"></div>
@@ -1781,7 +1784,7 @@ textarea.fi{min-height:120px;resize:vertical;font-family:inherit}
       <section class="pane" id="pane-programs">
         <div class="sec-head mb-lg">
           <div class="sec-h" data-i18n="programs_h">🎯 Transformation Programs</div>
-          <div class="sec-sub" data-i18n="programs_sub">Guided 30–90 day protocols. Daily check-ins. Real results.</div>
+          <div class="sec-sub" data-i18n="programs_sub">Guided 30–90 day protocols. Small daily gestures, one box to tick.</div>
         </div>
         <div class="prog-tabs">
           <button class="diag-tab on" data-prog="tracks" data-i18n="prog_tracks">🏁 Tracks</button>
@@ -2040,44 +2043,17 @@ const Store = {
 
     this.state = saved || this.seed();
 
-    // Always ensure seed users/recipes/modules/products/challenges exist
-    if(!this.state.users || this.state.users.length === 0) this.state.users = this.seed().users;
-    if(!this.state.recipes || this.state.recipes.length === 0) this.state.recipes = SEED_RECIPES;
-    // Schema version — bump when seed data changes so existing users get the new content
-    const CONTENT_VERSION = 6; // v6: full bilingual seed content (recipes, modules, products, threads, posts, member bios)
-    if(this.state.contentVersion !== CONTENT_VERSION){
-      // Re-seed all static content so French translations land for existing users.
-      // User-generated content (notes, washLog, photos, programs, custom posts/recipes) is preserved.
-      this.state.modules = SEED_MODULES.map(m => ({...m}));
-      this.state.moduleContent = SEED_MODULE_CONTENT;
-      this.state.recipes = SEED_RECIPES;
-      this.state.products = SEED_PRODUCTS;
-      this.state.threads = SEED_THREADS;
-      // Replace seed posts (ids sg1-sg5) while keeping any user-added posts
-      const seedPostIds = new Set(SEED_POSTS.map(p => p.id));
-      const userPosts = (this.state.posts || []).filter(p => !seedPostIds.has(p.id));
-      this.state.posts = [...SEED_POSTS, ...userPosts];
-      // Refresh seed users' bios/badges (preserve points, photos, custom edits)
-      const newSeed = this.seed();
-      newSeed.users.forEach(seedUser => {
-        const existing = (this.state.users || []).find(u => u.id === seedUser.id);
-        if(existing){
-          // Update only the localizable fields
-          existing.bio = seedUser.bio;
-          existing.bio_fr = seedUser.bio_fr;
-          existing.badges = seedUser.badges;
-          existing.badges_fr = seedUser.badges_fr;
-        } else {
-          this.state.users.push(seedUser);
-        }
-      });
-      this.state.contentVersion = CONTENT_VERSION;
-    }
-    if(!this.state.modules || this.state.modules.length === 0){
-      this.state.modules = SEED_MODULES;
-      this.state.moduleContent = SEED_MODULE_CONTENT;
-    }
-    if(!this.state.moduleContent) this.state.moduleContent = SEED_MODULE_CONTENT;
+    // Le contenu fixe (lecons, recettes, defis) vient toujours du code. Les
+    // membres, publications et produits viennent seulement de la base.
+    const isDemo = (id) => /^(u_|sg\d|th\d|p\d)/.test(String(id || ''));
+    ['users','posts','threads','products','pendingPosts'].forEach(k => {
+      this.state[k] = (this.state[k] || []).filter(x => x && !isDemo(x.id) && !isDemo(x.userId));
+    });
+    this.state.modules = SEED_MODULES.map(m => ({...m}));
+    this.state.moduleContent = SEED_MODULE_CONTENT;
+    this.state.challenges = SEED_CHALLENGES;
+    this.state.recipes = [...SEED_RECIPES, ...(this.state.recipes || []).filter(x => x && x._userSubmitted)];
+    if(!this.state.saved) this.state.saved = {};              // {[uid]: [recipeId]}
 
     // Enrich each module with its lessons and normalize quiz field names
     this.state.modules.forEach(m => {
@@ -2106,10 +2082,6 @@ const Store = {
       if(!m.level) m.level = m.lv || 'Beginner';
       if(!m.desc) m.desc = '';
     });
-    if(!this.state.products || this.state.products.length === 0) this.state.products = SEED_PRODUCTS;
-    if(!this.state.challenges || this.state.challenges.length === 0) this.state.challenges = SEED_CHALLENGES;
-    if(!this.state.posts) this.state.posts = SEED_POSTS;
-    if(!this.state.threads) this.state.threads = SEED_THREADS;
     if(!this.state.notifications || Array.isArray(this.state.notifications)) this.state.notifications = {};
     if(!this.state.pendingPosts) this.state.pendingPosts = [];
     if(!this.state.notes) this.state.notes = {};
@@ -2128,7 +2100,11 @@ const Store = {
     delete this.state.chats;
     delete this.state.coachMsgs;
     delete this.state.tier;
-    if(!this.state.lang) this.state.lang = 'en';
+    if(!saved || !this.state.lang){
+      // premiere visite : la langue du site, sinon celle du telephone
+      let l = null; try { l = localStorage.getItem('sg_lang'); } catch(e){}
+      this.state.lang = (l === 'fr' || l === 'en') ? l : (/^fr/i.test(navigator.language || '') ? 'fr' : 'en');
+    }
     LANG = this.state.lang;
 
     this.save();
@@ -2145,67 +2121,13 @@ const Store = {
       console.warn('Failed to save state', e);
       // Surface quota errors so the user can react (delete photos, etc).
       if(isQuota){
-        try{ toast('Storage full — delete some photos to keep saving', 'err'); }catch(_){}
+        try{ toast(t('photo_storage_full')||'Storage full', 'err'); }catch(_){}
       }
       return false;
     }
   },
 
-  seed(){
-    return {
-      users: [
-        { id:'u_admin', firstName:'Schicgirl', lastName:'Admin', email:'admin@schicgirl.com',
-          hairType:'Admin', role:'admin', points:1200,
-          bio:'Founder of The Circle. Type 4 hair specialist.',
-          bio_fr:"Fondatrice du Cercle. Spécialiste des cheveux Type 4.",
-          location:'Côte d\'Ivoire', photo:null,
-          badges:['👑 Founder','✨ Expert'], badges_fr:['👑 Fondatrice','✨ Experte'],
-          joinedAt: Date.now() - 86400000 * 365 },
-        { id:'u_demo', firstName:'Demo', lastName:'Queen', email:'demo@schicgirl.com',
-          hairType:'Type 4C', role:'member', points:340,
-          bio:'On my natural hair journey. Currently obsessed with rice water.',
-          bio_fr:"Sur mon parcours capillaire naturel. En ce moment obsédée par l'eau de riz.",
-          location:'Atlanta, GA', photo:null,
-          badges:['🌱 Newcomer'], badges_fr:['🌱 Nouvelle venue'],
-          joinedAt: Date.now() - 86400000 * 30 },
-        { id:'u_amara', firstName:'Amara', lastName:'D.', email:'amara@demo.com',
-          hairType:'Type 4A', role:'member', points:580,
-          bio:'3-year natural. Edge restoration champion 💆🏾‍♀️',
-          bio_fr:'3 ans en naturel. Championne de la restauration des contours 💆🏾‍♀️',
-          location:'Lagos', photo:null,
-          badges:['⭐ Top Contributor'], badges_fr:['⭐ Top Contributrice'],
-          joinedAt: Date.now() - 86400000 * 120 },
-        { id:'u_kofi', firstName:'Kofi', lastName:'M.', email:'kofi@demo.com',
-          hairType:'Type 4B', role:'member', points:420,
-          bio:'Loc journey, year 2. Documenting everything.',
-          bio_fr:'Parcours locks, année 2. Je documente tout.',
-          location:'Accra', photo:null,
-          badges:['📸 Storyteller'], badges_fr:['📸 Conteuse'],
-          joinedAt: Date.now() - 86400000 * 90 },
-        { id:'u_nadia', firstName:'Nadia', lastName:'B.', email:'nadia@demo.com',
-          hairType:'Type 4C', role:'member', points:295,
-          bio:'High porosity warrior. Hard water survivor.',
-          bio_fr:'Guerrière haute porosité. Survivante de l\'eau dure.',
-          location:'Paris', photo:null,
-          badges:['💧 Moisture Expert'], badges_fr:['💧 Experte Hydratation'],
-          joinedAt: Date.now() - 86400000 * 60 },
-        { id:'u_fatou', firstName:'Fatou', lastName:'S.', email:'fatou@demo.com',
-          hairType:'Type 4A', role:'member', points:510,
-          bio:'Low porosity 4A. Steam treatments forever.',
-          bio_fr:'4A basse porosité. Soins vapeur pour la vie.',
-          location:'Dakar', photo:null,
-          badges:['🌿 Recipe Master'], badges_fr:['🌿 Maîtresse des recettes'],
-          joinedAt: Date.now() - 86400000 * 75 },
-        { id:'u_blessing', firstName:'Blessing', lastName:'O.', email:'blessing@demo.com',
-          hairType:'Type 4B', role:'member', points:380,
-          bio:'Protective styles & DIY everything.',
-          bio_fr:'Coiffures protectrices & tout en DIY.',
-          location:'London', photo:null,
-          badges:['🎀 Style Queen'], badges_fr:['🎀 Reine du style'],
-          joinedAt: Date.now() - 86400000 * 45 },
-      ]
-    };
-  },
+  seed(){ return { users: [] }; },
 
   user(){
     if(!this.state) return null;
@@ -2221,15 +2143,6 @@ const Store = {
     const u = this.user();
     if(!u) return;
     Object.assign(u, updates);
-    this.save();
-  },
-
-  awardPoints(userId, n){
-    const u = (typeof userId === 'string')
-      ? this.state.users.find(x => x.id === userId)
-      : this.user();
-    if(!u) return;
-    u.points = Math.max(0, num(u.points) + num(n));
     this.save();
   },
 
@@ -2261,9 +2174,7 @@ const TX = {
     auth_sub:'Natural hair — clarity, care & confidence',
     auth_info_title:'🌍 Welcome to Schicgirl',
     auth_welcome_text:'Your sanctuary for natural hair wisdom, rituals, and sisterhood. Create your account to join the community.',
-    auth_info_step1:'Pay via <b>Facebook / Mobile Money</b> or <b>US payment</b>',
-    auth_info_step2:'Send proof of payment',
-    auth_info_step3:'Receive your access code within <b>24 hours</b>',
+    forgot_pw:'Forgot your password?',
     tab_login:'Sign In', tab_register:'Create Account',
     lbl_email:'Email', lbl_pw:'Password',
     lbl_fn:'First Name', lbl_ln:'Last Name', lbl_pw_min:'Password (min. 8 characters)',
@@ -2309,7 +2220,7 @@ const TX = {
     composer_trigger:'Share something with the community…',
     composer_btn:'Post ✦',
     composer_title:'Share with the community',
-    composer_note:'Posts are reviewed before going live. Quality contributions earn 10 points.',
+    composer_note:'Posts are reviewed before going live. Each post earns 20 points.',
     post_title:'Title (optional)', post_body:'Your message',
     share_placeholder:'Share a routine, ask a question, celebrate a win…',
     post_cat:'Category', post_tags:'Tags (comma-separated)', post_image:'Image (optional)',
@@ -2320,7 +2231,7 @@ const TX = {
     pending_text:'of your posts are awaiting approval',
     pending_review:'Awaiting admin review — only you can see this',
     cta_profile_title:'Complete your hair profile',
-    cta_profile_body:'12 questions to unlock personalized recipes, products & lessons tuned to YOUR porosity.',
+    cta_profile_body:'12 questions to see the recipes that suit YOUR porosity.',
     cta_profile_btn:'Take quiz →',
     empty_feed:'No posts here yet. Be the first to share something beautiful.',
     write_comment:'Write a kind reply…', write_reply:'Write a reply…', votes:'votes',
@@ -2338,14 +2249,14 @@ const TX = {
     no_match_recipes:'No recipes match your profile in this category yet. Try "All".',
     ingredients:'Ingredients', steps:'Steps', pro_tip:'Pro tip', save_recipe:'Save to favorites',
     time_lbl:'Time', rating_lbl:'Rating', saves_lbl:'Saves',
-    toast_saved:'Saved! +2 points', toast_already_saved:'Already in your favorites',
+    toast_saved:'Saved to your favorites', toast_unsaved:'Removed from your favorites', unsave_recipe:'Remove from favorites', favs:'💛 Favorites', no_favs:'No favorites yet. Open a recipe and tap « Save to favorites ».', toast_already_saved:'Already in your favorites',
     submit_recipe:'Share a recipe',
-    submit_recipe_note:'Quality recipes earn 25 points and feature in the community library.',
+    submit_recipe_note:'Your recipe is reviewed first, then it joins the library. You earn 30 points.',
     recipe_title:'Recipe name', recipe_cat:'Category', recipe_diff:'Difficulty',
     recipe_desc:'Short description', recipe_ings:'Ingredients (one per line)',
     recipe_steps:'Steps (one per line)', recipe_tip:'Pro tip',
     err_recipe:'Add a title, description, ingredients and steps',
-    toast_recipe:'Recipe added! +30 points',
+    toast_recipe:'Recipe sent! It appears once approved.',
     // Learn
     learn_h:'📚 Learning Library ✦',
     learn_sub:'courses with quiz-locked lessons',
@@ -2376,7 +2287,7 @@ const TX = {
     note_routine:'Routine (optional)', note_tags:'Tags (comma-separated)',
     note_photo:'Photo (optional)', save:'Save Entry',
     err_note:'Please add a title and entry text',
-    toast_note:'Entry saved! +5 points', toast_note_update:'Entry updated',
+    toast_note:'Entry saved!', toast_note_update:'Entry updated',
     confirm_delete:'Delete this entry?', toast_deleted:'Deleted',
     // Forum
     forum_h:'💬 Forum Discussions', forum_sub:'Topic-based deep dives with the community',
@@ -2388,7 +2299,7 @@ const TX = {
     thread_title_lbl:'Title', thread_cat:'Category', thread_body:'Your post',
     err_thread:'Add a title and content', toast_thread:'Thread posted! +10 points', post:'Post',
     // Challenges
-    challenges_h:'🏆 Hair Challenges', challenges_sub:'Build habits, earn points, transform your hair',
+    challenges_h:'🏆 Hair Challenges', challenges_sub:'One small habit at a time',
     tasks:'tasks',
     challenge_done_title:'Challenge mastered!', challenge_done:'Challenge completed!',
     todays_challenge:"Today's Challenge", open_challenge:'Open',
@@ -2424,35 +2335,38 @@ const TX = {
     quiz_q:'Question', quiz_of:'of',
     quiz_prev:'← Previous', quiz_next:'Next →', quiz_see_results:'See My Results →',
     quiz_result_title:'Your profile is ready',
-    quiz_result_sub:'Every recipe, product, and lesson is now tuned to you.',
+    quiz_result_sub:'The recipes that suit you best are now marked.',
     quiz_result_lbl:'Your Hair Profile',
     qrb_hair_type:'Hair Type', qrb_porosity:'Porosity', qrb_density:'Density', qrb_length:'Length', qrb_focus:'Focus',
     porosity_lbl_your:'💧 Your porosity:', focus_lbl_your:'🎯 Your focus area:',
     quiz_retake:'Retake quiz', quiz_see_recipes:'See my matched recipes →',
     quiz_profile_done_title:'Profile complete!',
-    quiz_profile_done_body:"You're {hairType} · {porosity} porosity. +50 XP",
-    quiz_toast:'Hair profile saved! +50 XP',
+    quiz_profile_done_body:"You're {hairType} · {porosity} porosity.",
+    quiz_toast:'Hair profile saved!',
     porosity_high:'High', porosity_medium:'Medium', porosity_low:'Low',
     density_high:'High', density_medium:'Medium', density_low:'Low',
     // Decoder
-    decoder_intro:"Paste any product's ingredient list below (from the back of the bottle). We'll flag what to <b>avoid</b>, what to <b>watch</b>, and what's <b>great</b> for Type 4 hair — with porosity-aware notes.",
-    dec_input_placeholder:'Water, Cetearyl Alcohol, Behentrimonium…',
+    decoder_intro:"<b>What is it for?</b> To know if a product suits your hair <b>before</b> you buy it. Turn the bottle, copy the list called « Ingredients », and paste it here. You see what to avoid, what to watch and what is good, in simple words.<br>You can also type one ingredient, like « rice gel » or « glycerin ».",
+    dec_input_placeholder:'Water, Glycerin, Shea Butter, Fragrance…',
     dec_analyze:'Decode →', dec_sample:'Try a sample',
-    dec_empty:'Paste ingredients above to begin.',
-    dec_avoid:'Avoid', dec_caution:'Caution', dec_great:'Great',
-    dec_no_data:'No data — likely a filler, emulsifier, or preservative. Not flagged either way.',
-    dec_verdict_low:'Heads up — low porosity',
-    dec_verdict_low_body:'Your hair is sensitive to build-up. The silicones flagged here will likely create a film and reduce moisture absorption. Consider a clarifying alternative.',
-    dec_verdict_high:'Caution — high porosity',
-    dec_verdict_high_body:'Your cuticle is already open. Drying alcohols and sulfates here will pull moisture out fast. Look for a creamier alternative.',
-    dec_verdict_great:'Great fit',
-    dec_verdict_great_body:'Lots of moisturizing ingredients, no major red flags. Worth trying.',
+    dec_empty:'Paste a list or type an ingredient above.',
+    dec_avoid:'Avoid', dec_caution:'Watch', dec_great:'Good', dec_neutral:'Neutral',
+    dec_unknown:"I don't know this one yet. If it is a product name, paste its « Ingredients » list instead (on the back). If it is an ingredient, check the spelling.",
+    dec_unknown_n:'not recognised', dec_unknown_all:'Nothing recognised. Is it a product name? I read ingredient lists, the one on the back of the bottle.',
+    dec_order:'The list goes from the most to the least. The first five matter most.',
+    dec_low_lbl:'For your low porosity:',
+    dec_v_avoid:'Put it back, or keep it for rare use', dec_v_avoid_b:'One of the first five ingredients is on the avoid list:',
+    dec_v_minor:'Mostly fine, with one thing to know', dec_v_minor_b:'It contains something to avoid, but lower in the list, so in a small amount:',
+    dec_v_watch:'OK, with care', dec_v_watch_b:'Several ingredients can build up or weigh hair down. Plan a clarifying wash about once a month.',
+    dec_v_good:'Looks good for Type 4 hair', dec_v_good_b:'Good ingredients and nothing to avoid. Test it on two washes to be sure.',
+    dec_v_ok:'Nothing to worry about', dec_v_ok_b:'No ingredient to avoid in what I recognised.',
+    dec_water:'Water is first: this product can hydrate.', dec_nowater:'No water in this list: it seals, it does not hydrate. Put it on damp hair.',
     // Photos
     photos_intro:'Take the same five shots once a month — same angle, same lighting, no styling product. After 90 days the timeline below will speak for itself.',
     photo_timeline:'📅 Your Timeline',
     photos_empty:'No photos yet. Pick a prompt above to start your timeline.',
     photo_one:'photo', photo_many:'photos',
-    photo_added:'Photo added! +10 XP',
+    photo_added:'Photo added!',
     photo_too_large:'File too large (max 5MB)',
     photo_process_err:'Could not process image',
     photo_confirm_del:'Delete this photo?',
@@ -2475,7 +2389,7 @@ const TX = {
     log_notes_placeholder:'Soft, moisturized, no breakage…',
     log_save:'Save Entry',
     log_pick_type:'Pick an activity type',
-    log_toast:'Logged! +3 XP',
+    log_toast:'Logged!',
     log_recent:'Recent Activity',
     log_empty:'No entries yet — tap a day on the calendar above.',
     log_no_details:'No details',
@@ -2498,7 +2412,7 @@ const TX = {
     tstat_pattern_healthy:"That's a healthy cadence for Type 4 hair.",
     // Programs
     programs_h:'🎯 Transformation Programs',
-    programs_sub:'Guided 30–90 day protocols. Daily check-ins. Real results.',
+    programs_sub:'Guided 30–90 day protocols. Small daily gestures, one box to tick.',
     prog_tracks:'🏁 Tracks', prog_builder:'🧱 Wash Day Builder',
     tracks_intro:'Pick one track. Commit to the daily protocol. The community is on the same program — share your wins in the forum.',
     track_start:'Start Track →',
@@ -2510,7 +2424,7 @@ const TX = {
     track_switch_warn:'You have an active track. Switching will reset your progress. Continue?',
     track_started_toast:'Track started! Daily check-in awaits.',
     track_end_warn:'End the track? Your progress will be cleared.',
-    track_day_complete:'🎯 Day {n} complete! +20 XP total',
+    track_day_complete:'🎯 Day {n} complete!',
     track_day_done_notif_title:'Day {n} complete!',
     // Tracks
     track_edges_title:'60-Day Edge Restoration',
@@ -2538,7 +2452,7 @@ const TX = {
     builder_clear_confirm:'Clear the current routine?',
     builder_name_required:'Give your routine a name',
     builder_steps_required:'Add at least 2 steps',
-    builder_saved_toast:'Routine saved! +10 XP',
+    builder_saved_toast:'Routine saved!',
     builder_del_confirm:'Delete this routine?',
     // Admin
     admin_h:'⚙️ Admin Dashboard',
@@ -2571,8 +2485,8 @@ const TX = {
     porosity_tip_medium:'Medium porosity is the goldilocks zone — most products work for you. Maintain with balanced protein + moisture.',
     porosity_tip_low:'Low porosity means your cuticle is tight and water-resistant. Apply products to WARM damp hair, use steam, and avoid heavy butters that just sit on top.',
     focus_tip_moisture:'Layer L-C-O (Liquid-Cream-Oil). Deep-condition weekly. Spritz daily.',
-    focus_tip_edges:'Massage rosemary + JBCO nightly. Avoid all tight styles for 60 days.',
-    focus_tip_growth:'Scalp massage daily, protein + biotin nutrition, low manipulation.',
+    focus_tip_edges:'Loose styles only, satin at night, a light 3-min massage. Edges still receding? See a dermatologist.',
+    focus_tip_growth:'Length you keep comes from less breakage: sealed ends, few manipulations, protected nights.',
     focus_tip_scalp:'Weekly exfoliation, ACV rinse monthly, treat the scalp before the strands.',
     focus_tip_definition:'Style on soaking-wet hair, finger-coil in sections, no touching until 100% dry.',
     focus_moisture:'Moisture', focus_edges:'Edges', focus_growth:'Growth', focus_scalp:'Scalp', focus_definition:'Definition',
@@ -2588,9 +2502,7 @@ const TX = {
     auth_sub:'Cheveux naturels — clarté, soin & confiance',
     auth_info_title:"🌍 Bienvenue chez Schicgirl",
     auth_welcome_text:"Ton sanctuaire pour la sagesse, les rituels et la sororité des cheveux naturels. Crée ton compte pour rejoindre la communauté.",
-    auth_info_step1:'Paie via <b>Facebook / Mobile Money</b> ou <b>paiement US</b>',
-    auth_info_step2:'Envoie une preuve de paiement',
-    auth_info_step3:"Reçois ton code d'accès sous <b>24 heures</b>",
+    forgot_pw:'Mot de passe oublié ?',
     tab_login:'Se Connecter', tab_register:'Créer un Compte',
     lbl_email:'Email', lbl_pw:'Mot de passe',
     lbl_fn:'Prénom', lbl_ln:'Nom', lbl_pw_min:'Mot de passe (min. 8 caractères)',
@@ -2632,7 +2544,7 @@ const TX = {
     composer_trigger:'Partage quelque chose avec la communauté…',
     composer_btn:'Publier ✦',
     composer_title:'Partager avec la communauté',
-    composer_note:'Les publications sont relues avant publication. Les contributions de qualité gagnent 10 points.',
+    composer_note:'Les publications sont relues avant publication. Chaque publication rapporte 20 points.',
     post_title:'Titre (optionnel)', post_body:'Ton message',
     share_placeholder:'Partage une routine, pose une question, célèbre une victoire…',
     post_cat:'Catégorie', post_tags:'Tags (séparés par des virgules)', post_image:'Image (optionnel)',
@@ -2643,7 +2555,7 @@ const TX = {
     pending_text:"de tes publications attendent l'approbation",
     pending_review:"En attente d'approbation — visible par toi seule",
     cta_profile_title:'Complète ton profil capillaire',
-    cta_profile_body:'12 questions pour débloquer des recettes, produits et leçons personnalisés à TA porosité.',
+    cta_profile_body:'12 questions pour voir les recettes qui vont à TA porosité.',
     cta_profile_btn:'Faire le quiz →',
     empty_feed:'Aucune publication ici. Sois la première à partager.',
     write_comment:'Écris une réponse bienveillante…', write_reply:'Écris une réponse…', votes:'votes',
@@ -2660,14 +2572,14 @@ const TX = {
     no_match_recipes:'Aucune recette ne correspond à ton profil dans cette catégorie. Essaye "Toutes".',
     ingredients:'Ingrédients', steps:'Étapes', pro_tip:'Astuce pro', save_recipe:'Enregistrer en favoris',
     time_lbl:'Durée', rating_lbl:'Note', saves_lbl:'Sauvegardes',
-    toast_saved:'Enregistré ! +2 points', toast_already_saved:'Déjà dans tes favoris',
+    toast_saved:'Ajouté à tes favoris', toast_unsaved:'Retiré de tes favoris', unsave_recipe:'Retirer des favoris', favs:'💛 Favoris', no_favs:'Pas encore de favori. Ouvre une recette et touche « Enregistrer ».', toast_already_saved:'Déjà dans tes favoris',
     submit_recipe:'Partager une recette',
-    submit_recipe_note:"Les recettes de qualité valent 25 points et apparaissent dans la bibliothèque.",
+    submit_recipe_note:"Ta recette est relue, puis elle rejoint la bibliothèque. Tu gagnes 30 points.",
     recipe_title:'Nom de la recette', recipe_cat:'Catégorie', recipe_diff:'Difficulté',
     recipe_desc:'Courte description', recipe_ings:'Ingrédients (un par ligne)',
     recipe_steps:'Étapes (une par ligne)', recipe_tip:'Astuce pro',
     err_recipe:'Ajoute un titre, une description, des ingrédients et des étapes',
-    toast_recipe:'Recette ajoutée ! +30 points',
+    toast_recipe:'Recette envoyée ! Elle apparaît après relecture.',
     learn_h:"📚 Bibliothèque d'apprentissage ✦",
     learn_sub:'cours avec leçons et quiz',
     learn_back:'← Retour aux modules',
@@ -2695,7 +2607,7 @@ const TX = {
     note_routine:'Routine (optionnel)', note_tags:'Tags (séparés par des virgules)',
     note_photo:'Photo (optionnel)', save:'Enregistrer',
     err_note:"Ajoute un titre et le texte de l'entrée",
-    toast_note:'Entrée enregistrée ! +5 points', toast_note_update:'Entrée mise à jour',
+    toast_note:'Entrée enregistrée !', toast_note_update:'Entrée mise à jour',
     confirm_delete:'Supprimer cette entrée ?', toast_deleted:'Supprimé',
     forum_h:'💬 Discussions du forum', forum_sub:'Conversations approfondies par thème',
     new_thread_btn:'+ Nouveau sujet', forum_back:'← Retour au forum',
@@ -2705,7 +2617,7 @@ const TX = {
     new_thread_title:'Lancer une discussion',
     thread_title_lbl:'Titre', thread_cat:'Catégorie', thread_body:'Ton message',
     err_thread:'Ajoute un titre et un contenu', toast_thread:'Sujet publié ! +10 points', post:'Publier',
-    challenges_h:'🏆 Défis capillaires', challenges_sub:'Construis des habitudes, gagne des points, transforme tes cheveux',
+    challenges_h:'🏆 Défis capillaires', challenges_sub:'Une petite habitude à la fois',
     tasks:'tâches',
     challenge_done_title:'Défi maîtrisé !', challenge_done:'Défi terminé !',
     todays_challenge:"Défi du jour", open_challenge:'Ouvrir',
@@ -2738,33 +2650,36 @@ const TX = {
     quiz_q:'Question', quiz_of:'sur',
     quiz_prev:'← Précédente', quiz_next:'Suivante →', quiz_see_results:'Voir mes résultats →',
     quiz_result_title:'Ton profil est prêt',
-    quiz_result_sub:"Chaque recette, produit, et leçon est maintenant adapté à toi.",
+    quiz_result_sub:"Les recettes qui te vont le mieux sont maintenant signalées.",
     quiz_result_lbl:'Ton profil capillaire',
     qrb_hair_type:'Type capillaire', qrb_porosity:'Porosité', qrb_density:'Densité', qrb_length:'Longueur', qrb_focus:'Focus',
     porosity_lbl_your:'💧 Ta porosité :', focus_lbl_your:'🎯 Ton axe principal :',
     quiz_retake:'Refaire le quiz', quiz_see_recipes:'Voir mes recettes ciblées →',
     quiz_profile_done_title:'Profil complété !',
-    quiz_profile_done_body:"Tu es {hairType} · porosité {porosity}. +50 XP",
-    quiz_toast:'Profil capillaire enregistré ! +50 XP',
+    quiz_profile_done_body:"Tu es {hairType} · porosité {porosity}.",
+    quiz_toast:'Profil capillaire enregistré !',
     porosity_high:'Haute', porosity_medium:'Moyenne', porosity_low:'Basse',
     density_high:'Haute', density_medium:'Moyenne', density_low:'Basse',
-    decoder_intro:"Colle la liste d'ingrédients d'un produit (du dos de la bouteille). Nous signalerons ce qu'il faut <b>éviter</b>, ce qu'il faut <b>surveiller</b>, et ce qui est <b>excellent</b> pour les cheveux Type 4 — avec des notes adaptées à ta porosité.",
-    dec_input_placeholder:'Water, Cetearyl Alcohol, Behentrimonium…',
+    decoder_intro:"<b>À quoi ça sert ?</b> À savoir si un produit va bien à tes cheveux <b>avant</b> de l'acheter. Retourne la bouteille, copie la liste « Ingredients » et colle-la ici. Tu vois ce qu'il faut éviter, surveiller, et ce qui est bon, en mots simples.<br>Tu peux aussi taper un seul ingrédient, comme « gel de riz » ou « glycérine ».",
+    dec_input_placeholder:'Aqua, Glycerin, Butyrospermum Parkii Butter, Parfum…',
     dec_analyze:'Décoder →', dec_sample:'Essayer un exemple',
-    dec_empty:'Colle des ingrédients ci-dessus pour commencer.',
-    dec_avoid:'À éviter', dec_caution:'Prudence', dec_great:'Excellent',
-    dec_no_data:"Aucune donnée — sans doute un agent de remplissage, un émulsifiant, ou un conservateur. Pas signalé.",
-    dec_verdict_low:'Attention — basse porosité',
-    dec_verdict_low_body:"Tes cheveux sont sensibles à l'accumulation. Les silicones signalés ici vont probablement créer un film et réduire l'absorption d'hydratation. Pense à une alternative clarifiante.",
-    dec_verdict_high:'Prudence — haute porosité',
-    dec_verdict_high_body:"Ta cuticule est déjà ouverte. Les alcools desséchants et sulfates ici vont vite tirer l'hydratation. Cherche une alternative plus crémeuse.",
-    dec_verdict_great:'Excellent choix',
-    dec_verdict_great_body:'Beaucoup d\'ingrédients hydratants, pas de gros signaux rouges. À essayer.',
+    dec_empty:'Colle une liste ou tape un ingrédient ci-dessus.',
+    dec_avoid:'À éviter', dec_caution:'À surveiller', dec_great:'Bon', dec_neutral:'Neutre',
+    dec_unknown:"Je ne connais pas encore celui-là. Si c'est le nom d'un produit, colle plutôt sa liste « Ingredients » (au dos). Si c'est un ingrédient, vérifie l'orthographe.",
+    dec_unknown_n:'non reconnu', dec_unknown_all:"Rien de reconnu. C'est le nom d'un produit ? Je lis les listes d'ingrédients, celle au dos de la bouteille.",
+    dec_order:"La liste va du plus présent au moins présent. Les cinq premiers comptent le plus.",
+    dec_low_lbl:'Pour ta faible porosité :',
+    dec_v_avoid:'Repose-le, ou garde-le pour un usage rare', dec_v_avoid_b:"Un des cinq premiers ingrédients est à éviter :",
+    dec_v_minor:'Plutôt bien, avec une chose à savoir', dec_v_minor_b:"Il contient quelque chose à éviter, mais plus bas dans la liste, donc en petite quantité :",
+    dec_v_watch:'Ça va, avec attention', dec_v_watch_b:"Plusieurs ingrédients peuvent s'accumuler ou alourdir. Prévois un lavage clarifiant environ une fois par mois.",
+    dec_v_good:'Bien pour des cheveux Type 4', dec_v_good_b:"De bons ingrédients et rien à éviter. Teste-le sur deux lavages pour être sûre.",
+    dec_v_ok:'Rien d\'inquiétant', dec_v_ok_b:"Aucun ingrédient à éviter dans ce que j'ai reconnu.",
+    dec_water:"L'eau est en premier : ce produit peut hydrater.", dec_nowater:"Pas d'eau dans cette liste : il scelle, il n'hydrate pas. Mets-le sur cheveux humides.",
     photos_intro:'Prends les cinq mêmes clichés une fois par mois — même angle, même éclairage, sans produit coiffant. Après 90 jours, la chronologie ci-dessous parlera d\'elle-même.',
     photo_timeline:'📅 Ta chronologie',
     photos_empty:'Pas encore de photos. Choisis une vue ci-dessus pour commencer.',
     photo_one:'photo', photo_many:'photos',
-    photo_added:'Photo ajoutée ! +10 XP',
+    photo_added:'Photo ajoutée !',
     photo_too_large:'Fichier trop volumineux (max 5 Mo)',
     photo_process_err:"Impossible de traiter l'image",
     photo_confirm_del:'Supprimer cette photo ?',
@@ -2786,7 +2701,7 @@ const TX = {
     log_notes_placeholder:'Doux, hydratés, pas de casse…',
     log_save:"Enregistrer l'entrée",
     log_pick_type:"Choisis un type d'activité",
-    log_toast:'Noté ! +3 XP',
+    log_toast:'Noté !',
     log_recent:'Activité récente',
     log_empty:'Pas encore d\'entrées — clique sur un jour du calendrier ci-dessus.',
     log_no_details:'Pas de détails',
@@ -2808,7 +2723,7 @@ const TX = {
     tstat_pattern_long:"C'est plus long que la plupart des routines Type 4 — envisage des co-washes entre les lavages.",
     tstat_pattern_healthy:'Une cadence saine pour les cheveux Type 4.',
     programs_h:'🎯 Programmes de transformation',
-    programs_sub:'Protocoles guidés 30 à 90 jours. Check-ins quotidiens. Vrais résultats.',
+    programs_sub:'Protocoles guidés 30 à 90 jours. De petits gestes chaque jour, une case à cocher.',
     prog_tracks:'🏁 Parcours', prog_builder:'🧱 Constructeur de routine',
     tracks_intro:'Choisis un parcours. Engage-toi sur le protocole quotidien. La communauté suit le même programme — partage tes victoires sur le forum.',
     track_start:'Commencer →',
@@ -2820,7 +2735,7 @@ const TX = {
     track_switch_warn:'Tu as un parcours actif. En changer effacera ta progression. Continuer ?',
     track_started_toast:'Parcours lancé ! Check-in quotidien à venir.',
     track_end_warn:'Arrêter le parcours ? Ta progression sera effacée.',
-    track_day_complete:'🎯 Jour {n} terminé ! +20 XP au total',
+    track_day_complete:'🎯 Jour {n} terminé !',
     track_day_done_notif_title:'Jour {n} terminé !',
     track_edges_title:'Restauration des contours — 60 jours',
     track_edges_desc:'Restaure les contours fragilisés via massage, sérums de pousse, et zéro tension. Protocole quotidien.',
@@ -2846,7 +2761,7 @@ const TX = {
     builder_clear_confirm:'Effacer la routine actuelle ?',
     builder_name_required:'Donne un nom à ta routine',
     builder_steps_required:'Ajoute au moins 2 étapes',
-    builder_saved_toast:'Routine enregistrée ! +10 XP',
+    builder_saved_toast:'Routine enregistrée !',
     builder_del_confirm:'Supprimer cette routine ?',
     admin_h:'⚙️ Tableau de bord admin',
     admin_sub:'Modération du contenu & gestion de la communauté',
@@ -2874,8 +2789,8 @@ const TX = {
     porosity_tip_medium:'Porosité moyenne = la zone idéale — la plupart des produits te conviennent. Maintiens avec un équilibre protéine + hydratation.',
     porosity_tip_low:"Basse porosité = ta cuticule est serrée et résistante à l'eau. Applique les produits sur cheveux humides TIÈDES, utilise de la vapeur, et évite les beurres lourds qui restent en surface.",
     focus_tip_moisture:'Méthode L-C-O (Liquid-Cream-Oil). Soin profond chaque semaine. Brumisation quotidienne.',
-    focus_tip_edges:'Masse romarin + JBCO chaque soir. Évite toutes les coiffures serrées pendant 60 jours.',
-    focus_tip_growth:'Massage du cuir chevelu quotidien, protéines + biotine, peu de manipulation.',
+    focus_tip_edges:'Coiffures lâches, satin la nuit, massage léger de 3 min. Tes contours reculent encore ? Vois un dermatologue.',
+    focus_tip_growth:'Garder sa longueur, c\'est moins casser : pointes scellées, peu de manipulation, nuits protégées.',
     focus_tip_scalp:'Exfoliation hebdomadaire, rinçage VCA mensuel, soigne le cuir chevelu avant les longueurs.',
     focus_tip_definition:'Coiffe sur cheveux trempés, doigt-coil par sections, ne touche pas jusqu\'à 100 % sec.',
     focus_moisture:'Hydratation', focus_edges:'Contours', focus_growth:'Pousse', focus_scalp:'Cuir chevelu', focus_definition:'Définition',
@@ -2927,7 +2842,7 @@ const CATEGORY_TX = {
     'Cleanser':'Nettoyant',
     'Oil':'Huile',
     'Accessories':'Accessoires',
-    'Moisture':'Hydratation',
+    'General':'Général', 'Moisture':'Hydratation',
     'Growth':'Pousse',
     'Protective':'Protection',
     'Routine':'Routine',
@@ -3006,11 +2921,11 @@ const SEED_RECIPES = [
     steps:['Stand the cut leaf upright in a glass for 15-20 min. Let ALL the yellow aloin drain.',
            'Slice off green skin, scoop clear gel.',
            'Blend until smooth. Strain. Add vitamin E.',
-           'Store in fridge up to 2 weeks.'],
+           'Store in the fridge, 1 week at most.'],
     steps_fr:["Mets la feuille coupée debout dans un verre pendant 15-20 min. Laisse couler TOUTE l'aloïne jaune.",
               'Coupe la peau verte, prélève le gel transparent.',
               'Mixe jusqu\'à consistance lisse. Filtre. Ajoute la vitamine E.',
-              'Conserve au frigo jusqu\'à 2 semaines.'],
+              'Conserve au frigo 1 semaine maximum.'],
     tip:'NEVER skip the draining step. The yellow aloin can cause chemical burns on sensitive scalps.',
     tip_fr:"Ne saute JAMAIS l'étape d'égouttage. L'aloïne jaune peut causer des brûlures chimiques sur cuir chevelu sensible." },
 
@@ -3037,8 +2952,8 @@ const SEED_RECIPES = [
     cat:'Styling', diff:'Medium', hair:'4A, 4B, 4C', prep:'20 min', rating:4.8, saves:312,
     title:'Flaxseed & Aloe Vera Defining Gel',
     title_fr:'Gel coiffant graines de lin & aloe vera',
-    desc:'The best DIY styling gel for Type 4 — flexible hold, zero flaking, incredible definition.',
-    desc_fr:'Le meilleur gel coiffant DIY pour Type 4 — tenue flexible, zéro résidu, définition incroyable.',
+    desc:'A soft homemade gel for Type 4: flexible hold and nice definition.',
+    desc_fr:'Un gel maison souple pour Type 4 : tenue flexible et belle définition.',
     ings:['1/4 cup whole flaxseeds','2 cups filtered water','2 tbsp fresh aloe vera gel','1 tsp castor oil'],
     ings_fr:['1/4 tasse de graines de lin entières','2 tasses d\'eau filtrée','2 c. à soupe de gel d\'aloe vera frais','1 c. à café d\'huile de ricin'],
     steps:['Boil flaxseeds + water, stir constantly 8-10 min until egg-white consistency.',
@@ -3054,12 +2969,12 @@ const SEED_RECIPES = [
 
   { id:'r4', emoji:'🌹', bg:'linear-gradient(135deg,#fff5f5,#fed7d7)',
     cat:'Scalp', diff:'Easy', hair:'All Type 4', prep:'5 min', rating:4.9, saves:445,
-    title:'Rosemary & JBCO Growth Serum',
-    title_fr:'Sérum de pousse romarin & JBCO',
-    desc:'Science-backed growth serum. Rosemary EO has been clinically proven as effective as minoxidil.',
-    desc_fr:'Sérum de pousse validé par la science. L\'HE de romarin est cliniquement prouvée aussi efficace que le minoxidil.',
-    ings:['2 tbsp Jamaican Black Castor Oil','1 tbsp jojoba oil','10 drops rosemary essential oil','5 drops peppermint EO'],
-    ings_fr:['2 c. à soupe d\'huile de ricin jamaïcaine noire','1 c. à soupe d\'huile de jojoba','10 gouttes d\'HE de romarin','5 gouttes d\'HE de menthe poivrée'],
+    title:'Rosemary & JBCO Scalp Massage Oil',
+    title_fr:'Huile de massage romarin & JBCO',
+    desc:'A rich oil for a slow scalp massage. It softens and shines. It does not replace medical care.',
+    desc_fr:'Une huile riche pour masser doucement le cuir chevelu. Elle assouplit et fait briller. Elle ne remplace pas un soin médical.',
+    ings:['2 tbsp Jamaican Black Castor Oil','1 tbsp jojoba oil','6 drops rosemary essential oil','3 drops peppermint EO'],
+    ings_fr:['2 c. à soupe d\'huile de ricin jamaïcaine noire','1 c. à soupe d\'huile de jojoba','6 gouttes d\'HE de romarin','3 gouttes d\'HE de menthe poivrée'],
     steps:['Combine JBCO and jojoba in a dark glass dropper bottle.',
            'Add all essential oils. Shake 30 seconds.',
            'Apply 4-6 drops to scalp sections.',
@@ -3068,15 +2983,15 @@ const SEED_RECIPES = [
               'Ajoute toutes les huiles essentielles. Secoue 30 secondes.',
               'Applique 4-6 gouttes par section du cuir chevelu.',
               'Masse du bout des doigts minimum 5 min.'],
-    tip:'A 2023 study showed rosemary EO matched minoxidil for hair regrowth after 6 months.',
-    tip_fr:"Une étude de 2023 a montré que l'HE de romarin égalait le minoxidil pour la repousse à 6 mois." },
+    tip:'Test in the bend of your elbow for 24 h first. Not for young children. Pregnant or ill? Ask your doctor.',
+    tip_fr:"Teste 24 h dans le pli du coude. Pas pour les jeunes enfants. Enceinte ou malade ? Demande à ton médecin." },
 
   { id:'r5', emoji:'🌾', bg:'linear-gradient(135deg,#f0fdf4,#bbf7d0)',
     cat:'Protein', diff:'Easy', hair:'All Type 4', prep:'5 min + 24h', rating:4.7, saves:387,
     title:'Fermented Rice Water Strengthening Rinse',
     title_fr:"Rinçage fortifiant à l'eau de riz fermentée",
-    desc:'Ancient beauty secret proven by science. Rich in inositol that repairs damaged hair.',
-    desc_fr:"Secret de beauté ancestral validé par la science. Riche en inositol qui répare les cheveux abîmés.",
+    desc:'An old beauty ritual. The rice starch leaves hair firmer and more defined.',
+    desc_fr:"Un vieux rituel de beauté. L'amidon du riz rend le cheveu plus ferme et mieux défini.",
     ings:['1/2 cup uncooked white rice','2 cups filtered water','1 tbsp apple cider vinegar','3 drops lavender EO'],
     ings_fr:['1/2 tasse de riz blanc cru','2 tasses d\'eau filtrée','1 c. à soupe de vinaigre de cidre','3 gouttes d\'HE de lavande'],
     steps:['Soak rice in water 30 min, swishing to release starch.',
@@ -3087,15 +3002,15 @@ const SEED_RECIPES = [
               'Filtre. Laisse à température ambiante 24-48h jusqu\'à légère acidité.',
               'Dilue 1:2 avec de l\'eau. Ajoute le vinaigre + HE.',
               'Applique après shampoing. Laisse poser 5-10 min. Rince.'],
-    tip:'MAXIMUM once every 2 weeks. Weekly use causes protein overload.',
-    tip_fr:'MAXIMUM une fois toutes les 2 semaines. Un usage hebdomadaire cause une surcharge protéique.' },
+    tip:'MAXIMUM once every 2 weeks. If hair turns stiff, stop and do a moisturising mask.',
+    tip_fr:'MAXIMUM une fois toutes les 2 semaines. Si le cheveu devient raide, arrête et fais un masque hydratant.' },
 
   { id:'r6', emoji:'🥑', bg:'linear-gradient(135deg,#f0fdf4,#bbf7d0)',
     cat:'Deep Conditioner', diff:'Easy', hair:'All Type 4', prep:'10 min', rating:5.0, saves:589,
     title:'Avocado & Honey Deep Conditioning Mask',
     title_fr:'Masque soin profond avocat & miel',
-    desc:'Single most-loved deep conditioner in the community. Intense moisture in 30 minutes.',
-    desc_fr:'Le soin profond le plus aimé de la communauté. Hydratation intense en 30 minutes.',
+    desc:'A creamy mask for dry hair. 30 minutes under a cap.',
+    desc_fr:'Un masque crémeux pour cheveux secs. 30 minutes sous un bonnet.',
     ings:['1 ripe avocado','2 tbsp raw honey','2 tbsp olive oil','1 tbsp coconut milk'],
     ings_fr:['1 avocat mûr','2 c. à soupe de miel brut','2 c. à soupe d\'huile d\'olive','1 c. à soupe de lait de coco'],
     steps:['Mash avocado completely smooth (no chunks).',
@@ -3132,8 +3047,8 @@ const SEED_RECIPES = [
     cat:'Moisturizer', diff:'Easy', hair:'4A, 4B, 4C', prep:'5 min', rating:4.9, saves:412,
     title:'Daily Curl Refresher Spray (LCO method ready)',
     title_fr:'Spray rafraîchissant quotidien (compatible méthode LCO)',
-    desc:'For mid-week refresh — moisture without buildup. Lasts 2 weeks in the fridge.',
-    desc_fr:'Pour rafraîchir en milieu de semaine — hydratation sans dépôts. Se conserve 2 semaines au frigo.',
+    desc:'For mid-week refresh — moisture without buildup. Keep it in the fridge, 1 week at most.',
+    desc_fr:'Pour rafraîchir en milieu de semaine — hydratation sans dépôts. Au frigo, 1 semaine maximum.',
     ings:['1 cup distilled water','2 tbsp aloe vera juice','1 tbsp glycerin','1 tsp argan oil','5 drops lavender EO'],
     ings_fr:["1 tasse d'eau distillée",'2 c. à soupe de jus d\'aloe vera','1 c. à soupe de glycérine','1 c. à café d\'huile d\'argan','5 gouttes d\'HE de lavande'],
     steps:['Add water and aloe juice to a glass spray bottle.',
@@ -3170,8 +3085,8 @@ const SEED_RECIPES = [
     cat:'Hot Oil', diff:'Easy', hair:'All Type 4', prep:'15 min', rating:4.8, saves:341,
     title:'Sealing Hot Oil Treatment',
     title_fr:"Bain d'huiles scellant",
-    desc:'Restorative warm oil treatment for high porosity and damaged ends.',
-    desc_fr:'Bain d\'huiles tièdes réparateur pour haute porosité et pointes abîmées.',
+    desc:'A warm oil bath for high porosity and dry ends.',
+    desc_fr:'Bain d\'huiles tièdes pour haute porosité et pointes sèches.',
     ings:['3 tbsp olive oil','2 tbsp coconut oil','1 tbsp argan oil','5 drops lavender EO'],
     ings_fr:['3 c. à soupe d\'huile d\'olive','2 c. à soupe d\'huile de coco','1 c. à soupe d\'huile d\'argan','5 gouttes d\'HE de lavande'],
     steps:['Combine oils in a heat-safe bowl.',
@@ -3206,12 +3121,12 @@ const SEED_RECIPES = [
 
   { id:'r12', emoji:'🌻', bg:'linear-gradient(135deg,#fffbeb,#fcd34d)',
     cat:'Edges', diff:'Easy', hair:'All Type 4', prep:'10 min', rating:4.9, saves:445,
-    title:'Edge Restoration Serum',
-    title_fr:'Sérum de restauration des contours',
-    desc:'Targeted treatment for thinning edges. Massage protocol included.',
-    desc_fr:'Traitement ciblé pour contours dégarnis. Protocole de massage inclus.',
-    ings:['2 tbsp castor oil','1 tbsp sweet almond oil','8 drops rosemary EO','5 drops cedarwood EO'],
-    ings_fr:['2 c. à soupe d\'huile de ricin','1 c. à soupe d\'huile d\'amande douce','8 gouttes d\'HE de romarin','5 gouttes d\'HE de cèdre'],
+    title:'Gentle Edge Oil',
+    title_fr:'Huile douce pour les contours',
+    desc:'A light oil for a soft massage along the hairline.',
+    desc_fr:'Une huile légère pour masser doucement le tour du visage.',
+    ings:['2 tbsp castor oil','1 tbsp sweet almond oil','6 drops rosemary EO','3 drops cedarwood EO'],
+    ings_fr:['2 c. à soupe d\'huile de ricin','1 c. à soupe d\'huile d\'amande douce','6 gouttes d\'HE de romarin','3 gouttes d\'HE de cèdre'],
     steps:['Combine in a small dropper bottle.',
            'Apply 2-3 drops along hairline twice daily.',
            'Massage in circular motions for 3-5 minutes.',
@@ -3220,8 +3135,8 @@ const SEED_RECIPES = [
               "Applique 2-3 gouttes le long de la ligne capillaire deux fois par jour.",
               "Masse en mouvements circulaires pendant 3-5 minutes.",
               "Protège la ligne capillaire avec un foulard en soie la nuit."],
-    tip:'Consistency > quantity. Massage matters more than the serum itself.',
-    tip_fr:'La régularité > la quantité. Le massage compte plus que le sérum lui-même.' },
+    tip:'Loose styles matter more than any oil. If your edges keep receding, see a dermatologist.',
+    tip_fr:'Des coiffures lâches comptent plus que l\'huile. Si tes contours reculent encore, vois un dermatologue.' },
 ];
 
 const SEED_MODULES = [
@@ -3232,8 +3147,8 @@ const SEED_MODULES = [
     desc:'The LOC/LCO method demystified. Why your hair feels dry even after deep conditioning.',
     desc_fr:'La méthode LOC/LCO démystifiée. Pourquoi tes cheveux semblent secs même après un soin profond.' },
   { id:'m3', icon:'🧪', title:'Reading Ingredient Labels', title_fr:"Décoder les étiquettes d'ingrédients", lv:'Intermediate', les:5, dur:'3h',
-    desc:'Spot drying alcohols, harmful sulfates, and silicones that cause Type 4 buildup.',
-    desc_fr:'Repère les alcools desséchants, sulfates nocifs et silicones qui causent des dépôts sur Type 4.' },
+    desc:'Spot drying alcohols, strong sulfates, and silicones that cause Type 4 buildup.',
+    desc_fr:'Repère les alcools desséchants, sulfates forts et silicones qui causent des dépôts sur Type 4.' },
   { id:'m4', icon:'🌿', title:'DIY Recipe Safety Lab', title_fr:'Laboratoire sécurité des recettes DIY', lv:'Intermediate', les:5, dur:'3h',
     desc:'Preservatives, pH balance, mold prevention — make products that actually keep.',
     desc_fr:'Conservateurs, équilibre du pH, prévention des moisissures — fabrique des produits qui se conservent.' },
@@ -3246,9 +3161,9 @@ const SEED_MODULES = [
   { id:'m7', icon:'🔥', title:'Heat & Silk Press Safety', title_fr:'Chaleur & silk press en sécurité', lv:'Advanced', les:5, dur:'3h',
     desc:'When and how to use heat safely. Why most natural hair stretches go wrong.',
     desc_fr:"Quand et comment utiliser la chaleur sans danger. Pourquoi la plupart des étirements ratent." },
-  { id:'m8', icon:'🌱', title:'Edges & Growth Recovery', title_fr:'Restauration des contours & de la pousse', lv:'Intermediate', les:5, dur:'3h',
-    desc:'Restore thinning edges. The traction alopecia red flags everyone misses.',
-    desc_fr:"Restaure les contours dégarnis. Les signaux d'alerte d'alopécie de traction que tout le monde rate." },
+  { id:'m8', icon:'🌱', title:'Gentle Edge Care', title_fr:'Prendre soin de ses contours', lv:'Intermediate', les:5, dur:'3h',
+    desc:'Gentle gestures for fragile edges, and when to see a dermatologist.',
+    desc_fr:"Des gestes doux pour les contours fragiles, et quand voir un dermatologue." },
   { id:'m9', icon:'🌦️', title:'Climate & Seasonal Routines', title_fr:'Routines climat & saisonnières', lv:'Intermediate', les:5, dur:'3h',
     desc:'Why your summer routine fails in winter. Hard water survival guide included.',
     desc_fr:"Pourquoi ta routine d'été échoue en hiver. Guide de survie à l'eau dure inclus." },
@@ -3263,67 +3178,16 @@ const SEED_MODULES = [
     desc_fr:'Gère deux textures avec grâce. Démêle la ligne défrisé-naturel sans casse.' },
 ];
 
-/* Helper to generate consistent lesson content (bilingual) */
-const lessonContent = (focus, focus_fr) => ({
-  body: `<p><strong>Purpose:</strong> Master <em>${focus}</em> as it applies to Type 4 hair in real-life routines.</p>
-<h4>What you will learn</h4>
-<p>This lesson walks you through ${focus.toLowerCase()} so you can apply it confidently to your own hair — without copying routines that won't fit your texture, porosity, or lifestyle.</p>
-<h4>Why this matters for Type 4 hair</h4>
-<p>Type 4 hair has tight curl patterns that need a different approach than Type 2 or 3. Most generic advice fails here because it ignores how your strands actually behave. This lesson gives you the framework that <em>actually</em> works.</p>
-<h4>Step-by-step application</h4>
-<ol>
-<li>Observe your hair behavior before changing anything — note dryness, frizz, breakage spots.</li>
-<li>Apply one technique at a time — never multiple at once.</li>
-<li>Track results across at least two wash days before judging.</li>
-<li>Adjust the variable that gave you the weakest result.</li>
-</ol>
-<h4>Common mistakes to avoid</h4>
-<ul>
-<li>Copying influencer routines without considering your own porosity.</li>
-<li>Adding more products instead of identifying the real problem.</li>
-<li>Switching strategies too fast — give techniques 2-3 weeks.</li>
-<li>Ignoring scalp health while obsessing over length.</li>
-</ul>
-<div class='lesson-box'><strong>Mini diagnosis:</strong> Check scalp, mid-lengths, and ends <em>separately</em>. They often have very different needs.</div>
-<div class='homework-box'><strong>Homework:</strong> Write down ONE observation about your hair related to ${focus.toLowerCase()}, and ONE small adjustment you'll try this week.</div>
-<h4>Signs of progress</h4>
-<p>Less product confusion. Faster wash days. Clearer understanding of what your hair needs. That's the goal — not perfection, but clarity.</p>`,
-  body_fr: `<p><strong>Objectif :</strong> maîtriser <em>${focus_fr || focus}</em> appliqué aux cheveux Type 4 dans les routines de tous les jours.</p>
-<h4>Ce que tu vas apprendre</h4>
-<p>Cette leçon te guide à travers ${(focus_fr || focus).toLowerCase()} pour que tu puisses l'appliquer en confiance à tes propres cheveux — sans copier des routines qui ne correspondent ni à ta texture, ni à ta porosité, ni à ton mode de vie.</p>
-<h4>Pourquoi c'est important pour les cheveux Type 4</h4>
-<p>Les cheveux Type 4 ont des boucles serrées qui demandent une approche différente des Type 2 ou 3. La plupart des conseils génériques échouent ici parce qu'ils ignorent comment tes cheveux se comportent réellement. Cette leçon te donne le cadre qui marche <em>vraiment</em>.</p>
-<h4>Application étape par étape</h4>
-<ol>
-<li>Observe le comportement de tes cheveux avant de changer quoi que ce soit — note sécheresse, frisottis, points de casse.</li>
-<li>Applique une technique à la fois — jamais plusieurs d'un coup.</li>
-<li>Suis les résultats sur au moins deux journées de lavage avant de juger.</li>
-<li>Ajuste la variable qui a donné le résultat le plus faible.</li>
-</ol>
-<h4>Erreurs courantes à éviter</h4>
-<ul>
-<li>Copier des routines d'influenceuses sans tenir compte de ta propre porosité.</li>
-<li>Empiler des produits au lieu d'identifier le vrai problème.</li>
-<li>Changer de stratégie trop vite — laisse 2 à 3 semaines à chaque technique.</li>
-<li>Ignorer la santé du cuir chevelu en obsédant sur la longueur.</li>
-</ul>
-<div class='lesson-box'><strong>Mini diagnostic :</strong> examine cuir chevelu, longueurs et pointes <em>séparément</em>. Ils ont souvent des besoins très différents.</div>
-<div class='homework-box'><strong>Devoir :</strong> note UNE observation sur tes cheveux liée à ${(focus_fr || focus).toLowerCase()}, et UN petit ajustement à tester cette semaine.</div>
-<h4>Signes de progrès</h4>
-<p>Moins de confusion produits. Journées de lavage plus rapides. Compréhension plus claire de ce dont tes cheveux ont besoin. C'est ça l'objectif — pas la perfection, mais la clarté.</p>`,
-  takeaways: [
-    `Always observe before adjusting — diagnosis beats guessing every time.`,
-    `Change one variable at a time so you can identify what works.`,
-    `Treat scalp, lengths, and ends as three different zones.`,
-    `Build routines that match YOUR lifestyle, not someone else's Instagram.`,
-  ],
-  takeaways_fr: [
-    `Observe toujours avant d'ajuster — le diagnostic bat la devinette à chaque fois.`,
-    `Change une variable à la fois pour identifier ce qui marche.`,
-    `Traite cuir chevelu, longueurs et pointes comme trois zones distinctes.`,
-    `Construis des routines qui collent à TON mode de vie, pas à l'Instagram des autres.`,
-  ]
-});
+/* Le texte de chaque lecon est dans lecons.js (une vraie lecon par titre). */
+const lessonContent = (moduleId, i) => {
+  const L = ((window.SG_LECONS || {})[moduleId] || [])[i];
+  if(!L) return { body:'', body_fr:'', takeaways:[], takeaways_fr:[] };
+  const html = (idea, steps, h) => `<p>${esc(idea)}</p><h4>${h}</h4><ol>${steps.map(x => `<li>${esc(x)}</li>`).join('')}</ol>`;
+  return {
+    body_fr: html(L[0], L[1], 'Comment faire'), takeaways_fr: [L[2]],
+    body: html(L[3], L[4], 'How to do it'), takeaways: [L[5]],
+  };
+};
 
 /* Build full module content programmatically */
 /* Deterministic small-seed PRNG for stable per-lesson shuffles */
@@ -3446,7 +3310,7 @@ const buildModule = (moduleId, lessonTitles, quizzes, lessonTitles_fr, quizzes_f
   const targets = _moduleTargets(moduleId, lessonTitles.length);
   const lessons = lessonTitles.map((title, i) => {
     const title_fr = (lessonTitles_fr && lessonTitles_fr[i]) || null;
-    const lc = lessonContent(title, title_fr);
+    const lc = lessonContent(moduleId, i);
     const rawQuiz = Object.assign({}, quizzes[i] || { q:'Which approach is best for Type 4 hair?',
       opts:['Copy a routine exactly','Observe and adjust one variable at a time','Use more products','Ignore porosity'],
       correct:1 });
@@ -3591,7 +3455,7 @@ const SEED_MODULE_CONTENT = {
         correct:1 },
       { q:'A DIY mix should NEVER be used if:',
         opts:['It smells funny, has visible mold, or looks separated','It\'s less than a year old','It\'s in the fridge','It has oil'],
-        correct:1 },
+        correct:0 },
     ],
     ['Préparer un espace DIY sûr','Le pH et son importance en DIY','Huiles essentielles : les règles de dosage',
      "Conservateurs — quand tu en as besoin","Stockage et prévention des moisissures"],
@@ -3711,7 +3575,7 @@ const SEED_MODULE_CONTENT = {
     ]),
   m8: buildModule('m8',
     ['Why edges thin first','Daily edge care protocol','Massage protocol that works',
-     'Recovery oils that have evidence','When to see a trichologist'],
+     'Which oil for the massage','When to see a dermatologist'],
     [
       { q:'Edges thin first because:',
         opts:['Curl pattern','They have the fewest follicles + most styling tension','Cold weather','Diet only'],
@@ -3722,15 +3586,15 @@ const SEED_MODULE_CONTENT = {
       { q:'Scalp massage works best when done:',
         opts:['Once a year','Daily, 3-5 minutes with light pressure','For 30 seconds occasionally','Aggressively'],
         correct:1 },
-      { q:'Rosemary oil has been clinically compared to:',
-        opts:['Water','Minoxidil','Bleach','Coconut oil only'],
+      { q:'A rosemary essential oil is used:',
+        opts:['Pure, on the scalp','Diluted, 3 drops per tablespoon of oil','By the spoonful','On young children'],
         correct:1 },
       { q:'See a specialist when:',
         opts:['Edges are growing','Edges are receding visibly despite gentle care','Hair is long','Never'],
         correct:1 },
     ],
     ['Pourquoi les contours se dégarnissent en premier',"Protocole quotidien pour les contours",'Un protocole de massage qui marche',
-     'Huiles de récupération validées','Quand consulter un trichologue'],
+     'Quelle huile pour le massage','Quand consulter un dermatologue'],
     [
       { q:'Les contours se dégarnissent en premier parce que :',
         opts:['Le motif de boucle','Ils ont le moins de follicules + le plus de tension de coiffage','Le froid','Le régime alimentaire seul'] },
@@ -3738,8 +3602,8 @@ const SEED_MODULE_CONTENT = {
         opts:['Queues serrées quotidiennes','Coiffures lâches, hydratation, foulard en soie la nuit','La colle','Les ignorer'] },
       { q:'Le massage du cuir chevelu marche mieux quand fait :',
         opts:['Une fois par an','Tous les jours, 3-5 min en pression légère','30 secondes occasionnellement','Agressivement'] },
-      { q:'L\'huile de romarin a été cliniquement comparée à :',
-        opts:["L'eau",'Le minoxidil',"L'eau de Javel","L'huile de coco seulement"] },
+      { q:'Une huile essentielle de romarin s\'utilise :',
+        opts:['Pure, sur le cuir chevelu','Diluée, 3 gouttes par cuillère à soupe d\'huile','À la cuillère','Sur les jeunes enfants'] },
       { q:'Consulte un spécialiste quand :',
         opts:['Les contours poussent','Les contours reculent visiblement malgré des soins doux','Les cheveux sont longs','Jamais'] },
     ]),
@@ -3881,137 +3745,6 @@ const SEED_MODULE_CONTENT = {
     ]),
 };
 
-const SEED_POSTS = [
-  { id:'sg1', userId:'u_amara', createdAt: Date.now() - 7200000, approved:true,
-    category:'Growth',
-    title:'My 3-month growth journey — finally seeing edges come back 🙌',
-    title_fr:'Mon parcours pousse 3 mois — les contours reviennent enfin 🙌',
-    body:"I started the rosemary oil serum from the recipe library 3 months ago. Applied every night, massaged for 5 min.\n\nBefore: basically nothing at the temples.\nAfter: soft baby hairs all across my hairline.\n\nConsistency is truly everything.",
-    body_fr:"J'ai commencé le sérum d'huile de romarin de la bibliothèque de recettes il y a 3 mois. Appliqué chaque soir, massé 5 min.\n\nAvant : pratiquement rien aux tempes.\nApres : des baby hairs doux sur toute ma ligne capillaire.\n\nLa régularité, c'est vraiment tout.",
-    tags:['growth','edges','rosemary'], comments:[] },
-
-  { id:'sg2', userId:'u_kofi', createdAt: Date.now() - 18000000, approved:true,
-    category:'Routine',
-    title:'Poll: How often do you do a deep conditioning treatment?',
-    title_fr:'Sondage : à quelle fréquence fais-tu un soin profond ?',
-    body:'Curious to see what the community does — drop your routine below!',
-    body_fr:"Curieux de voir ce que fait la communauté — partage ta routine ci-dessous !",
-    tags:['washday','deepconditioning'], comments:[],
-    poll:{
-      question:'How often do you deep condition?',
-      question_fr:'À quelle fréquence fais-tu un soin profond ?',
-      options:['Every wash day','Every 2 weeks','Once a month','Rarely'],
-      options_fr:['À chaque lavage','Toutes les 2 semaines','Une fois par mois','Rarement']
-    } },
-
-  { id:'sg3', userId:'u_nadia', createdAt: Date.now() - 86400000, approved:true,
-    category:'Scalp',
-    title:'My hard water is destroying my curl definition — help!',
-    title_fr:"Mon eau dure détruit ma définition — au secours !",
-    body:"I moved cities and noticed my hair went from beautiful coils to straw-like and rough in 2 weeks. Tried everything.\n\nTurns out hard water minerals clog the cuticle. ACV rinse + filtered water for wash day completely fixed it. Game changer.",
-    body_fr:"J'ai déménagé et j'ai vu mes cheveux passer de belles boucles à de la paille en 2 semaines. J'ai tout essayé.\n\nIl s'avère que les minéraux de l'eau dure bouchent la cuticule. Rinçage vinaigre + eau filtrée pour le lavage : tout réglé. Game changer.",
-    tags:['hardwater','type4c','scalp'], comments:[] },
-
-  { id:'sg4', userId:'u_fatou', createdAt: Date.now() - 172800000, approved:true,
-    category:'Moisture',
-    title:'Low porosity 4A — finally found my holy grail routine ✨',
-    title_fr:"4A basse porosité — j'ai enfin trouvé ma routine graal ✨",
-    body:"The game changer: steam treatment before every deep conditioner. Low porosity hair needs heat to open cuticles.\n\nSteam for 15 min, then mask stays on 45 min under a plastic cap. Moisture finally STAYS in.",
-    body_fr:"Le game changer : soin vapeur avant chaque soin profond. Les cheveux basse porosité ont besoin de chaleur pour ouvrir les cuticules.\n\nVapeur 15 min, puis masque qui pose 45 min sous bonnet plastique. L'hydratation reste ENFIN.",
-    tags:['lowporosity','type4a','routine'], comments:[] },
-
-  { id:'sg5', userId:'u_blessing', createdAt: Date.now() - 259200000, approved:true,
-    category:'Moisture',
-    title:'Poll: LOC vs LCO — which works better for you?',
-    title_fr:'Sondage : LOC vs LCO — laquelle marche mieux pour toi ?',
-    body:'I feel like this debate never ends! Vote and share your hair type + porosity below.',
-    body_fr:"J'ai l'impression que ce débat ne s'arrête jamais ! Vote et partage ton type + porosité ci-dessous.",
-    tags:['loc','lco','moisture'], comments:[],
-    poll:{
-      question:'Which method retains moisture best for you?',
-      question_fr:'Quelle méthode retient le mieux l\'hydratation chez toi ?',
-      options:['LOC (Liquid-Oil-Cream)','LCO (Liquid-Cream-Oil)','Neither works for me','I use both depending on weather'],
-      options_fr:['LOC (Liquide-Huile-Crème)','LCO (Liquide-Crème-Huile)','Aucune ne marche pour moi','J\'utilise les deux selon le temps']
-    } },
-];
-
-const SEED_THREADS = [
-  { id:'th1', userId:'u_amara', title:'Moisture Squad: share your weekly routine 💧',
-    title_fr:'Squad hydratation : partage ta routine de la semaine 💧',
-    body:"Let's make a master thread of moisture routines that ACTUALLY work for Type 4. Share yours below with your porosity!",
-    body_fr:"Faisons un grand fil des routines hydratation qui marchent VRAIMENT pour Type 4. Partage la tienne avec ta porosité !",
-    category:'Moisture', createdAt: Date.now() - 86400000 * 3,
-    messages:[
-      { id:'m1', userId:'u_amara', createdAt: Date.now() - 86400000 * 3,
-        text:"I'll start: high porosity 4B. Daily spritz, LOC method, deep condition with heat every Sunday.",
-        text_fr:"Je commence : 4B haute porosité. Brumisation quotidienne, méthode LOC, soin profond avec chaleur chaque dimanche." },
-      { id:'m2', userId:'u_fatou', createdAt: Date.now() - 86400000 * 2,
-        text:"Low porosity 4A here. Steam treatment FIRST, then everything else. Moisture won't go in dry.",
-        text_fr:"4A basse porosité ici. Soin vapeur D'ABORD, puis tout le reste. L'hydratation ne rentre pas à sec." },
-      { id:'m3', userId:'u_nadia', createdAt: Date.now() - 86400000,
-        text:'4C high porosity — heavy sealant on ends, lighter on top. Game changed.',
-        text_fr:'4C haute porosité — scellant riche sur les pointes, plus léger sur le dessus. Tout a changé.' },
-    ] },
-  { id:'th2', userId:'u_kofi', title:'Loc journey check-in: year 2 update',
-    title_fr:'Point parcours locks : mise à jour année 2',
-    body:'Anyone else in their second year? Sharing photos, lessons, and ALL the mistakes I made.',
-    body_fr:"D'autres dans leur deuxième année ? Je partage photos, leçons, et TOUTES les erreurs que j'ai faites.",
-    category:'Protective', createdAt: Date.now() - 86400000 * 7,
-    messages:[
-      { id:'m4', userId:'u_kofi', createdAt: Date.now() - 86400000 * 7,
-        text:"2 years in, locs are mature and behaving. Biggest lesson: don't retwist too tight.",
-        text_fr:"2 ans après, les locks sont matures et sages. Plus grosse leçon : ne pas retwister trop serré." },
-      { id:'m5', userId:'u_blessing', createdAt: Date.now() - 86400000 * 6,
-        text:'Same! I overdid retwist in year 1. Now I retwist max every 5-6 weeks.',
-        text_fr:'Pareil ! J\'ai trop retwisté en année 1. Maintenant je retwiste max toutes les 5-6 semaines.' },
-    ] },
-  { id:'th3', userId:'u_nadia', title:'Hard water gang — what filters do you use?',
-    title_fr:'Gang eau dure — vous utilisez quels filtres ?',
-    body:'My city water is BRUTAL. Looking for shower head filters that actually work for natural hair.',
-    body_fr:"L'eau de ma ville est BRUTALE. Je cherche des pommeaux de douche filtrants qui marchent vraiment pour les cheveux naturels.",
-    category:'Scalp', createdAt: Date.now() - 86400000 * 5,
-    messages:[
-      { id:'m6', userId:'u_nadia', createdAt: Date.now() - 86400000 * 5,
-        text:'Currently using Aquasana. Better but not perfect. Anyone tried better?',
-        text_fr:"J'utilise Aquasana en ce moment. Mieux mais pas parfait. Quelqu'un a essayé mieux ?" },
-    ] },
-];
-
-const SEED_PRODUCTS = [
-  { id:'p1', emoji:'🧴', bg:'linear-gradient(135deg,#fdf4e7,#f7d9a8)', cat:'Leave-In', brand:'Mielle',
-    name:'Pomegranate & Honey Leave-In', name_fr:'Leave-in Grenade & Miel', rating:4.8, reviews:2847, price:'$$',
-    desc:'Cult favorite for moisture retention. Light enough for daily use, rich enough for 4C.',
-    desc_fr:"Favori culte pour la rétention d'hydratation. Assez léger pour usage quotidien, assez riche pour les 4C." },
-  { id:'p2', emoji:'💧', bg:'linear-gradient(135deg,#eff6ff,#bfdbfe)', cat:'Deep Conditioner', brand:'TGIN',
-    name:'Honey Miracle Hair Mask', name_fr:'Masque Honey Miracle', rating:4.9, reviews:3194, price:'$$',
-    desc:'The deep conditioner the community keeps recommending. Honey-rich, intense moisture.',
-    desc_fr:'Le soin profond que la communauté recommande sans cesse. Riche en miel, hydratation intense.' },
-  { id:'p3', emoji:'🧼', bg:'linear-gradient(135deg,#f0fdf4,#bbf7d0)', cat:'Cleanser', brand:'Kinky-Curly',
-    name:'Come Clean Shampoo', name_fr:'Shampoing Come Clean', rating:4.7, reviews:1842, price:'$$',
-    desc:'Sulfate-free clarifier. Cleans without stripping. Perfect once-a-month reset.',
-    desc_fr:'Clarifiant sans sulfate. Nettoie sans dépouiller. Reset parfait une fois par mois.' },
-  { id:'p4', emoji:'🌿', bg:'linear-gradient(135deg,#f5f3ff,#ddd6fe)', cat:'Styling', brand:'Bask & Bloom',
-    name:'Edge Restoration Serum', name_fr:'Sérum restauration des contours', rating:4.6, reviews:967, price:'$$$',
-    desc:'Black-owned. Restores edges and defines curls without flaking. Holds 3+ days easily.',
-    desc_fr:'Marque afro-fondatrice. Restaure les contours et définit les boucles sans dépôts. Tient 3 jours et +.' },
-  { id:'p5', emoji:'💧', bg:'linear-gradient(135deg,#fef2f2,#fecaca)', cat:'Oil', brand:'Tropic Isle Living',
-    name:'Jamaican Black Castor Oil', name_fr:"Huile de Ricin Noire Jamaïcaine", rating:4.9, reviews:5621, price:'$$',
-    desc:'The original Jamaican Black Castor Oil. Edge growth & sealing.',
-    desc_fr:"L'huile de ricin noire jamaïcaine originale. Pousse des contours et scellement." },
-  { id:'p6', emoji:'🎀', bg:'linear-gradient(135deg,#fffaeb,#fde68a)', cat:'Accessories', brand:'Eleyae',
-    name:'Satin-Lined Bonnet', name_fr:'Bonnet doublé satin', rating:4.8, reviews:1287, price:'$',
-    desc:'Sleep without breakage. The cap that actually stays on all night.',
-    desc_fr:'Dors sans casse. Le bonnet qui tient vraiment toute la nuit.' },
-  { id:'p7', emoji:'🧴', bg:'linear-gradient(135deg,#ecfdf5,#a7f3d0)', cat:'Leave-In', brand:'Camille Rose',
-    name:'Curl Maker', name_fr:'Curl Maker', rating:4.7, reviews:1543, price:'$$',
-    desc:'Twist-out hero. Defines and elongates with minimal frizz.',
-    desc_fr:'Héros du twist-out. Définit et allonge avec un minimum de frisottis.' },
-  { id:'p8', emoji:'🧼', bg:'linear-gradient(135deg,#fffbeb,#fcd34d)', cat:'Cleanser', brand:'As I Am',
-    name:'Coconut Co-Wash', name_fr:'Co-Wash Coco', rating:4.6, reviews:2103, price:'$',
-    desc:'Affordable & gentle. The introduction to co-washing for many.',
-    desc_fr:"Abordable & doux. La porte d'entrée au co-wash pour beaucoup." },
-];
-
 const SEED_CHALLENGES = [
   { id:'c1', icon:'💧', duration:'30 days', duration_fr:'30 jours', reward:150,
     title:'30-Day Moisture Challenge',
@@ -4023,13 +3756,13 @@ const SEED_CHALLENGES = [
     tasks_fr:['Brumiser eau + leave-in tous les jours','Soin profond avec chaleur chaque dimanche',
            'Masser le cuir chevelu 3min avant le coucher','Noter le ressenti dans le carnet chaque semaine','Prendre des photos avant/après'] },
   { id:'c2', icon:'🌱', duration:'60 days', duration_fr:'60 jours', reward:300,
-    title:'60-Day Edge Restoration',
-    title_fr:'Restauration des contours — 60 jours',
-    desc:'Restore your hairline with consistent gentle care.',
-    desc_fr:'Restaure ta ligne capillaire avec des soins doux et constants.',
-    tasks:['Apply growth serum twice daily','Massage edges 5 min nightly',
+    title:'60 Days of Gentle Edges',
+    title_fr:'60 jours de douceur pour les contours',
+    desc:'Two months without pulling. If your hairline keeps receding, see a dermatologist.',
+    desc_fr:'Deux mois sans rien qui tire. Si le contour recule encore, vois un dermatologue.',
+    tasks:['Moisturise and seal your edges','Massage edges lightly, 3-5 min',
            'Avoid tight styles for 60 days','Sleep with silk scarf','Take weekly photos'],
-    tasks_fr:['Appliquer le sérum de pousse deux fois par jour','Masser les contours 5 min chaque soir',
+    tasks_fr:['Hydrater et sceller les contours','Masser les contours légèrement, 3-5 min',
            'Éviter les coiffures serrées pendant 60 jours','Dormir avec un foulard en soie','Prendre des photos chaque semaine'] },
   { id:'c3', icon:'🎀', duration:'21 days', duration_fr:'21 jours', reward:100,
     title:'21-Day No-Heat Challenge',
@@ -4055,7 +3788,7 @@ const DAILY_TIPS_EN = [
   'For Type 4 hair, water is the FIRST moisturizer — always spritz before product application.',
   'Detangle ONLY when hair is wet and saturated with conditioner. Dry detangling is breakage.',
   'Cotton pillowcases steal moisture. Silk or satin = a non-negotiable.',
-  'Scalp massage with light pressure for 3-5 min daily improves circulation and growth.',
+  'A light 3-5 min scalp massage relaxes you and spreads your natural oils.',
   'Hard water creates buildup. Add an ACV rinse once a month to break it down.',
   'Protein and moisture must balance. Too much protein = stiff brittle hair.',
   'Trim every 8-12 weeks during heavy styling phases. Less often when in protective styles.',
@@ -4069,7 +3802,7 @@ const DAILY_TIPS_FR = [
   "Pour les cheveux Type 4, l'eau est le PREMIER hydratant — brumise toujours avant d'appliquer un produit.",
   'Démêle UNIQUEMENT cheveux mouillés saturés de soin. Démêler à sec = casse.',
   "Les taies en coton volent l'hydratation. Soie ou satin = non négociable.",
-  'Un massage du cuir chevelu en pression légère 3-5 min par jour améliore la circulation et la pousse.',
+  'Un massage léger de 3-5 min détend et répartit le sébum naturel.',
   "L'eau dure crée des dépôts. Ajoute un rinçage VCA une fois par mois pour les éliminer.",
   'Protéine et hydratation doivent être équilibrées. Trop de protéine = cheveux raides et cassants.',
   'Coupe toutes les 8-12 semaines en phase de coiffage intense. Moins souvent en coiffures protectrices.',
@@ -4082,7 +3815,6 @@ const DAILY_TIPS_FR = [
 const DAILY_TIPS = DAILY_TIPS_EN; // default; getter below picks the active lang
 const dailyTipFor = (idx) => (LANG === 'fr' ? DAILY_TIPS_FR : DAILY_TIPS_EN)[idx % DAILY_TIPS_EN.length];
 
-const ACCESS_CODES = ['SCHIC-INNER','SCHIC-2025','SCHIC-QUEEN','SCHIC-DEMO'];
 
 
 /* ═══════════════════════════════════════════════════════════════════
@@ -4320,12 +4052,12 @@ function computeQuizResult(){
     completedAt: Date.now(),
   };
   Store.state.profiles[u.id] = profile;
+  if(window.Backend) Backend.updateProfile({ hairProfile: profile }).catch(e => console.warn('profil capillaire:', e));
   if(!u.hairType || u.hairType === 'Admin'){ u.hairType = 'Type ' + profile.hairType; }
-  Store.awardPoints(u.id, 50);
   Store.addNotification(u.id, {
     icon:'🔬',
     title: t('quiz_profile_done_title')||'Profile complete!',
-    text: tf('quiz_profile_done_body', {hairType: profile.hairType, porosity: profile.porosity}) || `You're ${profile.hairType} · ${profile.porosity}. +50 XP`
+    text: tf('quiz_profile_done_body', {hairType: profile.hairType, porosity: String(t('porosity_'+profile.porosity)||profile.porosity).toLowerCase()}) || `You're ${profile.hairType} · ${profile.porosity}.`
   });
   Store.save();
   quizState = null;
@@ -4333,7 +4065,7 @@ function computeQuizResult(){
   $('#quiz-retake').onclick = () => { quizState = {answers:[], idx:0}; renderQuizView(); };
   $('#quiz-go-recipes').onclick = () => switchTab('recipes');
   renderHeader();
-  toast(t('quiz_toast')||'Hair profile saved! +50 XP');
+  toast(t('quiz_toast')||'Hair profile saved!');
 }
 
 function renderQuizResultHTML(profile, isReturn){
@@ -4373,158 +4105,73 @@ function renderQuizResultHTML(profile, isReturn){
 }
 
 /* ── INGREDIENT DECODER ───────────────────────────────────────────── */
-const INGREDIENT_DB = {
-  // RED — drying alcohols, harsh sulfates, allergens
-  'sd alcohol':{level:'red',note:'Drying alcohol — strips moisture from Type 4 hair. Avoid in leave-ins.'},
-  'alcohol denat':{level:'red',note:'Drying alcohol — strips moisture from Type 4 hair. Avoid in leave-ins.'},
-  'isopropyl alcohol':{level:'red',note:'Drying short-chain alcohol. Bad for moisture retention.'},
-  'denatured alcohol':{level:'red',note:'Drying alcohol that evaporates moisture from the cuticle.'},
-  'sodium lauryl sulfate':{level:'red',note:'Harsh sulfate — over-strips natural oils. Skip on Type 4.'},
-  'sodium laureth sulfate':{level:'red',note:'Common sulfate — too aggressive for most Type 4 hair as a daily cleanser.'},
-  'ammonium lauryl sulfate':{level:'red',note:'Strong sulfate cleanser. Reserve for monthly clarifying only.'},
-  'formaldehyde':{level:'red',note:'Carcinogenic preservative. Avoid entirely.'},
-  'parabens':{level:'red',note:'Endocrine-disruptor concern. Many cleaner alternatives exist.'},
-  'methylparaben':{level:'red',note:'Paraben — endocrine concern. Look for paraben-free alternatives.'},
-  'propylparaben':{level:'red',note:'Paraben — endocrine concern.'},
-  'mineral oil':{level:'red',note:'Petroleum-derived. Sits on the strand and blocks moisture from getting IN — especially bad for low porosity.'},
-  'petrolatum':{level:'red',note:'Petroleum jelly. Seals OUT moisture if hair isn\'t hydrated underneath. Common in old-school hair grease.'},
-  'paraffinum liquidum':{level:'red',note:'Mineral oil under another name. Same caveats.'},
-  // YELLOW — silicones (build-up risk), heavy butters for low porosity, fragrance
-  'dimethicone':{level:'yellow',note:'Silicone — gives shine and slip but builds up. Low porosity hair especially struggles to wash it out without sulfates.'},
-  'cyclomethicone':{level:'yellow',note:'Lighter silicone — washes out easier but still builds up.'},
-  'amodimethicone':{level:'yellow',note:'Silicone variant — better for high porosity, problematic for low.'},
-  'cyclopentasiloxane':{level:'yellow',note:'Silicone — temporary shine, requires clarifying to remove.'},
-  'phenyl trimethicone':{level:'yellow',note:'Heavy silicone. Build-up over time.'},
-  'fragrance':{level:'yellow',note:'Undisclosed scent mix — common scalp irritant. Look for "fragrance-free" if you have sensitive scalp.'},
-  'parfum':{level:'yellow',note:'Fragrance mix — potential scalp irritant.'},
-  'limonene':{level:'yellow',note:'Citrus fragrance compound. Common allergen for sensitive scalps.'},
-  'linalool':{level:'yellow',note:'Fragrance compound. Can irritate sensitive scalps.'},
-  'cetrimonium chloride':{level:'yellow',note:'Mild quat used for slip. Fine in small amounts but can build up.'},
-  // GREEN — good ingredients
-  'water':{level:'green',note:'The #1 moisturizer for Type 4 hair. Look for it as the FIRST ingredient.'},
-  'aqua':{level:'green',note:'Water — should be first ingredient in any moisturizer or leave-in.'},
-  'shea butter':{level:'green',note:'Sealing butter — locks in moisture. Best for medium-high porosity.'},
-  'butyrospermum parkii':{level:'green',note:'Shea butter under its INCI name. Excellent sealant.'},
-  'castor oil':{level:'green',note:'Thick sealing oil — great for edges and ends. Promotes blood flow.'},
-  'ricinus communis':{level:'green',note:'Castor oil INCI name. Edge restoration favorite.'},
-  'argan oil':{level:'green',note:'Lightweight oil — good for low porosity, adds shine.'},
-  'argania spinosa':{level:'green',note:'Argan oil — lightweight, works for low porosity.'},
-  'coconut oil':{level:'green',note:'Pre-poo and sealing oil. But avoid as leave-in for low porosity hair.'},
-  'cocos nucifera':{level:'green',note:'Coconut oil — pre-poo champion. Penetrates the cortex.'},
-  'jojoba oil':{level:'green',note:'Mimics scalp\'s natural sebum. Lightweight, balances scalp.'},
-  'simmondsia chinensis':{level:'green',note:'Jojoba oil INCI. Mimics sebum, balances scalp.'},
-  'aloe vera':{level:'green',note:'Hydrating, soothes scalp, balances pH. Top-tier moisturizer.'},
-  'aloe barbadensis':{level:'green',note:'Aloe vera INCI. Hydrator and scalp soother.'},
-  'glycerin':{level:'green',note:'Humectant — pulls moisture from the air. Best in moderate humidity.'},
-  'glycerol':{level:'green',note:'Glycerin — humectant. Works in moderate humidity.'},
-  'honey':{level:'green',note:'Natural humectant + emollient. Locks in moisture beautifully.'},
-  'rosemary':{level:'green',note:'Stimulates scalp circulation — proven to support hair growth.'},
-  'rosmarinus officinalis':{level:'green',note:'Rosemary — research-backed for growth, comparable to minoxidil.'},
-  'peppermint oil':{level:'green',note:'Scalp stimulant. Cooling, increases circulation.'},
-  'tea tree oil':{level:'green',note:'Antifungal — excellent for dandruff and itchy scalp.'},
-  'melaleuca':{level:'green',note:'Tea tree oil — antifungal scalp treatment.'},
-  'panthenol':{level:'green',note:'Pro-vitamin B5. Penetrates the strand, adds elasticity.'},
-  'hydrolyzed protein':{level:'green',note:'Protein — strengthens damaged strands. Don\'t overdo for high-protein-sensitive hair.'},
-  'hydrolyzed wheat protein':{level:'green',note:'Protein for strength. Use in moderation.'},
-  'cetyl alcohol':{level:'green',note:'Fatty alcohol — NOT drying. Adds creamy texture to conditioners.'},
-  'cetearyl alcohol':{level:'green',note:'Fatty alcohol — moisturizing, not drying despite the name.'},
-  'stearyl alcohol':{level:'green',note:'Fatty alcohol — moisturizing emollient.'},
-  'behentrimonium methosulfate':{level:'green',note:'Mild detangling conditioning agent — gentle and not a true sulfate.'},
-  'avocado oil':{level:'green',note:'Penetrating oil — high in oleic acid. Great for moisture sealing.'},
-  'persea gratissima':{level:'green',note:'Avocado oil INCI. Penetrating moisture oil.'},
-  'olive oil':{level:'green',note:'Penetrating oil — strengthens and moisturizes.'},
-  'olea europaea':{level:'green',note:'Olive oil INCI. Penetrating, strengthening.'},
-};
-
-/* Sorted key list for matching: longest keys first so "alcohol denat" beats "alcohol" */
-const INGREDIENT_KEYS_BY_LENGTH = Object.keys(INGREDIENT_DB).sort((a,b) => b.length - a.length);
-
-function decoderMatch(rawName){
-  // rawName already lowercased and trimmed.
-  // Strategy:
-  // 1) exact key match wins
-  // 2) longest key that appears as a whole-word substring of the input wins
-  // 3) handle special prefix cases ("cetyl alcohol" vs "alcohol denat" — direction matters)
-  if(!rawName) return null;
-  if(INGREDIENT_DB[rawName]) return INGREDIENT_DB[rawName];
-  for(const k of INGREDIENT_KEYS_BY_LENGTH){
-    // word boundary check — k must be surrounded by start/end or non-word chars in rawName
-    const idx = rawName.indexOf(k);
-    if(idx < 0) continue;
-    const before = idx === 0 ? '' : rawName.charAt(idx-1);
-    const after  = (idx + k.length === rawName.length) ? '' : rawName.charAt(idx + k.length);
-    const isBoundary = (c) => c === '' || /[^a-z0-9]/i.test(c);
-    if(isBoundary(before) && isBoundary(after)) return INGREDIENT_DB[k];
-  }
-  return null;
-}
-
+/* La liste des ingredients est dans assets/js/ingredients.js, partagee avec
+   le Studio : une seule liste a tenir a jour. */
 function renderDecoderView(){
   const v = $('#diag-decoder-view');
   v.innerHTML = `<div class="dec-shell">
     <div class="modal-note" style="margin-bottom:14px">${t('decoder_intro')||''}</div>
     <div class="dec-input-row">
-      <textarea id="dec-input" placeholder="${esc(t('dec_input_placeholder')||'Water, Cetearyl Alcohol, Behentrimonium…')}"></textarea>
+      <textarea id="dec-input" aria-label="${esc(t('diag_decoder')||'Ingredient Decoder')}" placeholder="${esc(t('dec_input_placeholder')||'')}"></textarea>
     </div>
     <div style="display:flex;gap:8px;margin-bottom:18px">
       <button class="bcta" id="dec-analyze">${esc(t('dec_analyze')||'Decode →')}</button>
       <button class="btn-cancel" id="dec-sample">${esc(t('dec_sample')||'Try a sample')}</button>
     </div>
-    <div id="dec-results-area"></div>
+    <div id="dec-results-area" aria-live="polite"></div>
   </div>`;
   $('#dec-analyze').onclick = runDecoder;
   $('#dec-sample').onclick = () => {
-    $('#dec-input').value = 'Water, Cetearyl Alcohol, Behentrimonium Methosulfate, Shea Butter, Castor Oil, Fragrance, Alcohol Denat, Dimethicone, Aloe Vera, Citric Acid, Methylparaben';
+    $('#dec-input').value = 'Water (Aqua), Cetearyl Alcohol, Behentrimonium Methosulfate, Butyrospermum Parkii (Shea) Butter, Glycerin, Ricinus Communis (Castor) Seed Oil, Dimethicone, Phenoxyethanol, Citric Acid, Parfum (Fragrance)';
     runDecoder();
   };
 }
 
 function runDecoder(){
   const u = Store.user();
-  if(!u) return;
+  if(!u || !window.SGIngredients) return;
   const profile = Store.state.profiles[u.id];
+  const low = !!(profile && profile.porosity === 'low');
   const raw = $('#dec-input').value.trim();
   const area = $('#dec-results-area');
-  if(!raw){ area.innerHTML = `<div class="dec-empty">${esc(t('dec_empty')||'Paste ingredients above to begin.')}</div>`; return; }
-  // Parse: split on commas, semicolons, line breaks, periods. Cap to 80 items to avoid pathological inputs.
-  const items = raw.split(/[,;\n.]/)
-    .map(s => s.replace(/[()*]/g,'').replace(/\s+/g,' ').trim().toLowerCase())
-    .filter(Boolean)
-    .slice(0, 80);
-  const results = items.map(name => {
-    const match = decoderMatch(name);
-    if(match) return {name, ...match};
-    return {name, level:'neutral', note: t('dec_no_data')||'No data — likely a filler.'};
-  });
-  const red = results.filter(r=>r.level==='red').length;
-  const yellow = results.filter(r=>r.level==='yellow').length;
-  const green = results.filter(r=>r.level==='green').length;
-  // Porosity-aware verdict
+  const res = SGIngredients.analyze(raw);
+  if(!res.rows.length){ area.innerHTML = `<div class="dec-empty">${esc(t('dec_empty')||'')}</div>`; return; }
+  const n = res.count, f = LANG === 'fr' ? 'fr' : 'en';
+  const known = res.rows.length - n.unknown;
+  const insight = (h, b) => `<div class="tstat-insight"><strong>${esc(h)}</strong>${esc(b)}</div>`;
   let verdict = '';
-  if(profile){
-    if(profile.porosity==='low' && yellow >= 2){
-      verdict = `<div class="tstat-insight"><strong>${esc(t('dec_verdict_low')||'Heads up — low porosity')}</strong>${esc(t('dec_verdict_low_body')||'')}</div>`;
-    } else if(profile.porosity==='high' && red >= 2){
-      verdict = `<div class="tstat-insight"><strong>${esc(t('dec_verdict_high')||'Caution — high porosity')}</strong>${esc(t('dec_verdict_high_body')||'')}</div>`;
-    } else if(red === 0 && green >= 4){
-      verdict = `<div class="tstat-insight"><strong>${esc(t('dec_verdict_great')||'Great fit')}</strong>${esc(t('dec_verdict_great_body')||'')}</div>`;
-    }
+  if(!known) verdict = `<div class="tstat-insight">${esc(t('dec_unknown_all')||'')}</div>`;
+  else if(res.rows.length >= 4){
+    const bad = res.rows.map((r,i) => ({r, i})).filter(x => x.r.item && x.r.item.level === 'avoid');
+    const names = bad.map(x => x.r.raw.replace(/\.+$/, '')).join(', ');
+    const heavy = res.rows.filter(r => r.item && r.item.level === 'watch' && r.item.low_en).length;
+    if(bad.some(x => x.i < 5)) verdict = insight(t('dec_v_avoid'), t('dec_v_avoid_b') + ' ' + names + '.');
+    else if(bad.length) verdict = insight(t('dec_v_minor'), t('dec_v_minor_b') + ' ' + names + '.');
+    else if(heavy >= (low ? 1 : 2)) verdict = insight(t('dec_v_watch'), t('dec_v_watch_b'));
+    else if(n.good >= 3) verdict = insight(t('dec_v_good'), t('dec_v_good_b'));
+    else verdict = insight(t('dec_v_ok'), t('dec_v_ok_b'));
+    verdict += `<div class="dec-note" style="margin:10px 2px 0">${esc(res.waterAt < 0 ? t('dec_nowater') : res.waterAt === 0 ? t('dec_water') : '')} ${esc(t('dec_order'))}</div>`;
   }
-  const icons = {red:'🚫', yellow:'⚠️', green:'✓', neutral:'•'};
+  const css = {avoid:'red', watch:'yellow', good:'green', ok:'neutral'};
+  const icons = {avoid:'🚫', watch:'⚠️', good:'✓', ok:'•'};
+  const lbl = {avoid:t('dec_avoid'), watch:t('dec_caution'), good:t('dec_great'), ok:t('dec_neutral')};
+  const stat = (c, v, l) => `<div class="dec-stat ${c}"><div class="dec-num">${v}</div><div class="dec-lbl">${esc(l)}</div></div>`;
   area.innerHTML = `<div class="dec-stats">
-    <div class="dec-stat red"><div class="dec-num">${red}</div><div class="dec-lbl">${esc(t('dec_avoid')||'Avoid')}</div></div>
-    <div class="dec-stat yellow"><div class="dec-num">${yellow}</div><div class="dec-lbl">${esc(t('dec_caution')||'Caution')}</div></div>
-    <div class="dec-stat green"><div class="dec-num">${green}</div><div class="dec-lbl">${esc(t('dec_great')||'Great')}</div></div>
+    ${stat('red', n.avoid, lbl.avoid)}${stat('yellow', n.watch, lbl.watch)}${stat('green', n.good, lbl.good)}
   </div>
   ${verdict}
   <div class="dec-results" style="margin-top:14px">
-    ${results.map(r => `<div class="dec-item ${esc(r.level)}">
-      <div class="dec-icon">${icons[r.level]}</div>
-      <div>
-        <div class="dec-name">${esc(r.name.replace(/\b\w/g, c => c.toUpperCase()))}</div>
-        <div class="dec-note">${esc(r.note)}</div>
-      </div>
-    </div>`).join('')}
+    ${res.rows.map(r => {
+      const it = r.item;
+      if(!it) return `<div class="dec-item neutral"><div class="dec-icon">?</div><div>
+        <div class="dec-name">${esc(r.raw)} · ${esc(t('dec_unknown_n'))}</div>
+        <div class="dec-note">${esc(t('dec_unknown'))}</div></div></div>`;
+      const lowNote = low && it['low_'+f] ? `<div class="dec-note"><b>${esc(t('dec_low_lbl'))}</b> ${esc(it['low_'+f])}</div>` : '';
+      return `<div class="dec-item ${css[it.level]}"><div class="dec-icon">${icons[it.level]}</div><div>
+        <div class="dec-name">${esc(r.raw)} · ${esc(lbl[it.level])}</div>
+        <div class="dec-note"><b>${esc(it['role_'+f])}.</b> ${esc(it['note_'+f])}</div>${lowNote}
+      </div></div>`;
+    }).join('')}
   </div>`;
 }
 
@@ -4573,8 +4220,7 @@ function renderPhotosView(){
           arr.shift();
           toast(t('photo_storage_full')||'Storage full', 'err');
         } else {
-          Store.awardPoints(u.id, 10);
-          toast(t('photo_added')||'Photo added! +10 XP');
+          toast(t('photo_added')||'Photo added!');
         }
         renderPhotosView();
       }catch(err){
@@ -4626,7 +4272,7 @@ function renderTracker(){
             <button id="cal-next">›</button>
           </div>
         </div>
-        <div class="cal-dow"><span>S</span><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span></div>
+        <div class="cal-dow">${(LANG === 'fr' ? 'DLMMJVS' : 'SMTWTFS').split('').map(d => `<span>${d}</span>`).join('')}</div>
         <div class="cal-days" id="cal-days"></div>
         <div style="display:flex;gap:8px;margin-top:14px;font-size:11px;color:var(--muted);flex-wrap:wrap">
           <span><span class="cal-day-dot wash" style="display:inline-block;margin-right:4px"></span>${esc(t('cal_wash')||'Wash')}</span>
@@ -4724,9 +4370,8 @@ function openLogModal(date){
     if(Store.state.washLog[u.id].length > 500){
       Store.state.washLog[u.id] = Store.state.washLog[u.id].slice(-500);
     }
-    Store.awardPoints(u.id, 3);
     Store.save();
-    toast(t('log_toast')||'Logged! +3 XP');
+    toast(t('log_toast')||'Logged!');
     closeModal();
     renderTracker();
   };
@@ -4812,20 +4457,20 @@ function renderLogList(){
 /* ── 90-DAY TRANSFORMATION TRACKS ─────────────────────────────────── */
 const TRACKS = [
   {
-    id:'t_edges', icon:'🌱', cat:'EDGES', cat_fr:'CONTOURS', title:'60-Day Edge Restoration',
-    title_fr:'Restauration des contours — 60 jours',
-    desc:'Restore thinning edges through massage, growth serums, and zero tension. Daily protocol.',
-    desc_fr:'Restaure les contours fragilisés via massage, sérums de pousse, et zéro tension. Protocole quotidien.',
+    id:'t_edges', icon:'🌱', cat:'EDGES', cat_fr:'CONTOURS', title:'60 Days of Gentle Edges',
+    title_fr:'60 jours de douceur pour les contours',
+    desc:'Light massage, moisture, and zero tension. If your hairline keeps receding, see a dermatologist.',
+    desc_fr:'Massage léger, hydratation et zéro tension. Si le contour recule encore, vois un dermatologue.',
     days:60,
     dailyTasks:[
-      'Massage edges 5 minutes with rosemary + JBCO oil',
-      'Apply growth serum to clean scalp (AM)',
+      'Massage edges lightly, 3-5 minutes',
+      'A little water or leave-in, then one drop of oil',
       'No tight ponytails, headbands, or gel slick-backs',
       'Sleep with silk/satin bonnet or pillowcase',
     ],
     dailyTasks_fr:[
-      'Masse les contours 5 min avec huile de romarin + JBCO',
-      'Applique un sérum de pousse sur cuir chevelu propre (matin)',
+      'Masse les contours légèrement, 3 à 5 min',
+      'Un peu d\'eau ou de leave-in, puis une goutte d\'huile',
       'Pas de queues-de-cheval serrées, bandeaux, ou gels plaqués',
       'Dors avec un bonnet ou taie en soie/satin',
     ],
@@ -4976,7 +4621,7 @@ function renderActiveTrack(track, prog){
       <div style="flex:1">
         <div style="font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--gold-deep)">${esc(cat)} · ${esc(t('track_active_day')||'Day')} ${currentDay} ${esc(t('track_active_of')||'of')} ${track.days}</div>
         <h2 style="font-family:Cormorant Garamond,serif;font-size:24px;color:var(--brown);font-weight:600;margin:2px 0">${esc(title)}</h2>
-        <div style="font-size:11.5px;color:var(--muted)">${esc(t('track_started')||'Started')} ${esc(fmtDate(prog.startDate))} · ${totalCompleted}/${totalPossible} ${esc(t('track_tasks')||'tasks')} · ${overallPct}%</div>
+        <div style="font-size:11.5px;color:var(--muted)">${esc(t('track_started')||'Started')} ${esc(fmtDate(prog.startDate))} · <span class="track-count">${totalCompleted}/${totalPossible} ${esc(t('track_tasks')||'tasks')} · ${overallPct}%</span></div>
       </div>
       <button class="btn-cancel bsm" id="track-abandon">${esc(t('track_end_btn')||'End track')}</button>
     </div>
@@ -5029,17 +4674,15 @@ function toggleTrackTask(dayNum, taskIdx){
   if(i >= 0) arr.splice(i, 1);
   else{
     arr.push(taskIdx);
-    Store.awardPoints(u.id, 5);
     if(arr.length === dailyTasks.length){
-      Store.awardPoints(u.id, 15);
       dayJustCompleted = true;
-      toast((tf('track_day_complete', {n: dayNum}) || `🎯 Day ${dayNum} complete! +20 XP`));
+      toast((tf('track_day_complete', {n: dayNum}) || `🎯 Day ${dayNum} complete!`));
     }
   }
   Store.save();
   if(dayJustCompleted){
     const title = LANG === 'fr' && track.title_fr ? track.title_fr : track.title;
-    Store.addNotification(u.id, {icon:'🎯', title: tf('track_day_done_notif_title', {n: dayNum}) || `Day ${dayNum} complete!`, text:`${title} · +20 XP`});
+    Store.addNotification(u.id, {icon:'🎯', title: tf('track_day_done_notif_title', {n: dayNum}) || `Day ${dayNum} complete!`, text: title});
   }
   // Minimal DOM update — toggle just the affected task without full re-render
   const taskEl = document.querySelector(`.track-task[data-day="${dayNum}"][data-task="${taskIdx}"]`);
@@ -5066,6 +4709,8 @@ function toggleTrackTask(dayNum, taskIdx){
   const totalCompleted = Object.values(prog.completed).reduce((acc, a) => acc + a.length, 0);
   const totalPossible = track.days * dailyTasks.length;
   const overallPct = Math.round(totalCompleted / totalPossible * 100);
+  const cnt = document.querySelector('.track-count');
+  if(cnt) cnt.textContent = `${totalCompleted}/${totalPossible} ${t('track_tasks')||'tasks'} · ${overallPct}%`;
   const progBar = document.querySelector('.track-shell .lcard-prog-bar');
   if(progBar) progBar.style.width = overallPct + '%';
   renderHeader();
@@ -5210,9 +4855,8 @@ function renderBuilderView(){
       steps: builderDraft.steps.map(s => ({icon: s.icon, name: s.name, name_fr: s.name_fr, dur: num(s.dur)})),
       createdAt: Date.now(),
     });
-    Store.awardPoints(u.id, 10);
     Store.save();
-    toast(t('builder_saved_toast')||'Routine saved! +10 XP');
+    toast(t('builder_saved_toast')||'Routine saved!');
     builderDraft = {steps:[], name:''};
     renderBuilderView();
   };
@@ -5231,34 +4875,13 @@ function renderBuilderView(){
 }
 
 /* ── PRODUCT MATCH SCORE ─────────────────────────────────────────── */
-const PRODUCT_AFFINITY = {
-  p1:{porosity:'medium', cat:'leave-in'},
-  p2:{porosity:'high',   cat:'deep'},
-  p3:{porosity:'medium', cat:'cleanse'},
-  p4:{porosity:'medium', cat:'style'},
-  p5:{porosity:'high',   cat:'oil'},
-  p6:{porosity:'any',    cat:'accessory'},
-  p7:{porosity:'medium', cat:'leave-in'},
-  p8:{porosity:'low',    cat:'cowash'},
-};
-
-function productMatchScore(productId, profile){
-  if(!profile) return null;
-  const aff = PRODUCT_AFFINITY[productId];
-  if(!aff) return 65;
-  if(aff.porosity === 'any') return 80;
-  if(aff.porosity === profile.porosity) return 95;
-  if((aff.porosity === 'medium') || (profile.porosity === 'medium')) return 70;
-  return 35;
-}
-
 function matchBadge(score){
   if(score === null) return '';
   const cls = score >= 80 ? 'high' : score >= 55 ? 'med' : 'low';
   const label = score >= 80 ? (t('match_great')||'✨ Great match')
               : score >= 55 ? (t('match_decent')||'· Decent match')
               : (t('match_not_ideal')||'⚠ Not ideal');
-  return `<span class="match-badge ${cls}">${esc(label)} · ${score}</span>`;
+  return `<span class="match-badge ${cls}">${esc(label)}</span>`;
 }
 
 function recipeMatchScore(recipe, profile){
@@ -5404,7 +5027,8 @@ function setupAuth(){
   $('#signout-link') && ($('#signout-link').onclick = async () => {
     try { if(window.Backend) await Backend.signOut(); } catch(e){}
     Store.clearSession();
-    Store.state.users = Store.state.users.filter(u => u.id.startsWith('u_')); // keep only seed display users
+    Store.state.users = []; Store.state.posts = []; Store.state.pendingPosts = []; Store.state.threads = [];
+    Store.save();
     location.reload();
   });
 }
@@ -5507,18 +5131,19 @@ function setupRouter(){
   $('#lesson-next').onclick = () => {
     if(currentModule){
       const u = Store.user();
-      const mp = (Store.state.progress[u.id]||{})[currentModule.id] || {completed:[]};
+      const mp = (Store.state.progress[u.id]||{})[currentModule.id] || {completed:[], quizPassed:[]};
+      if(!mp.quizPassed) mp.quizPassed = [];
       const lessons = currentModule.lessons;
       // Gate: if quiz exists, must have passed to move on
       const L = lessons[currentLesson];
       if(L.quiz && !mp.quizPassed.includes(currentLesson)){
+        const card = $('#lesson-quiz-card'); if(card) card.scrollIntoView({behavior:'smooth', block:'center'});
         toast(t('quiz_required')||'Pass the quiz to continue');
         return;
       }
       // Mark complete if no quiz
       if(!L.quiz && !mp.completed.includes(currentLesson)){
         mp.completed.push(currentLesson);
-        Store.awardPoints(u.id, 10);
         Store.save();
       }
       if(currentLesson < lessons.length-1){
@@ -5548,6 +5173,7 @@ function setupRouter(){
     if(!u) return;
     (Store.state.notifications[u.id] || []).forEach(n => n.read = true);
     Store.save();
+    if(window.Backend) Backend.markAllNotificationsRead().catch(() => {});
     renderNotifications();
     updateNotifBadge();
   };
@@ -5584,10 +5210,11 @@ function renderHeader(){
   // Welcome stats (NaN-safe)
   const pts = num(u.points);
   $('#stat-points').textContent = pts;
-  $('#stat-recipes').textContent = Store.state.recipes.length;
+  const nRec = Store.state.recipes.filter(r => !r._userSubmitted || r.approved).length;
+  $('#stat-recipes').textContent = nRec;
   $('#stat-members').textContent = Store.state.users.length;
   $('#w-stat-pts').textContent = `⭐ ${pts} ${t('points_label')||'points'}`;
-  $('#w-stat-rec').textContent = `🧴 ${Store.state.recipes.length} ${t('recipes_label')||'recipes'}`;
+  $('#w-stat-rec').textContent = `🧴 ${nRec} ${t('recipes_label')||'recipes'}`;
   $('#w-stat-mem').textContent = `👑 ${Store.state.users.length} ${t('members_label')||'members'}`;
   // Composer avatar
   const cav = $('#composer-av');
@@ -5686,6 +5313,7 @@ function renderFeed(){
   list.querySelectorAll('[data-cmdel]').forEach(btn => btn.onclick = () => adminDeleteComment(btn.dataset.cmpost, btn.dataset.cmdel));
   list.querySelectorAll('[data-cmlike]').forEach(btn => btn.onclick = () => toggleCommentLike(btn.dataset.cmlike));
   list.querySelectorAll('[data-cmreply]').forEach(btn => btn.onclick = () => toggleCommentReplyForm(btn.dataset.cmreply, btn.dataset.cmpost));
+  list.querySelectorAll('[data-cmall]').forEach(btn => btn.onclick = () => { openComments.add(btn.dataset.cmall); renderFeed(); });
   list.querySelectorAll('.cm-form').forEach(f => f.onsubmit = (e) => {
     e.preventDefault();
     const inp = f.querySelector('input');
@@ -5712,6 +5340,7 @@ function renderFeed(){
   }
 }
 
+const openComments = new Set();   // posts dont on montre tous les commentaires
 function renderPostCard(p, u){
   const author = Store.state.users.find(x => x.id === p.userId) || {firstName:'Unknown', lastName:'', role:'member'};
   const userLikes = (Store.state.likes[u.id] || []);
@@ -5789,7 +5418,9 @@ function renderPostCard(p, u){
     </div>${delBtn}</div>`;
   };
   const topLevel = cm.filter(c => !c.parentId);
-  const cmList = topLevel.slice(-3).map(c => renderOneComment(c, false)).join('');
+  const showAll = openComments.has(p.id) || topLevel.length <= 3;
+  const cmList = (showAll ? '' : `<button class="btn-cancel bsm" data-cmall="${esc(p.id)}" style="margin-bottom:8px">${esc(LANG === 'fr' ? `Voir les ${topLevel.length} commentaires` : `See all ${topLevel.length} comments`)}</button>`)
+    + (showAll ? topLevel : topLevel.slice(-3)).map(c => renderOneComment(c, false)).join('');
   const meAv = safeUrl(u.photo)
     ? `<div class="cm-av" style="${bgStyle(u.photo)}"></div>`
     : `<div class="cm-av">${initials(u.firstName, u.lastName)}</div>`;
@@ -6048,7 +5679,7 @@ function openComposer(){
         }
       }
       // Every post needs admin approval before it's visible to the community.
-      const autoApprove = false;
+      const autoApprove = isAdmin();   // ce que publie l'admin est direct
       // Persist to Supabase
       let savedPost;
       if(window.Backend){
@@ -6063,11 +5694,11 @@ function openComposer(){
         };
       }
       // Update local state
-      Store.state.posts.unshift(savedPost);
-      notifyAdmins({icon:'📝', title: t('notif_new_post')||'New post in the forum', text: `${u.firstName} ${u.lastName}${title?': '+title:''}`, postId: savedPost.id}, [u.id]);
+      (savedPost.approved ? Store.state.posts : Store.state.pendingPosts).unshift(savedPost);
+      if(!savedPost.approved) notifyAdmins({icon:'📝', title: t('notif_new_post')||'New post in the forum', text: `${u.firstName} ${u.lastName}${title?': '+title:''}`, postId: savedPost.id}, [u.id]);
       // Points come from a DB trigger on insert (fixed amount, can't be
       // gamed from the browser) — the toast reflects that it's not live yet.
-      toast(t('toast_pending_review')||'Submitted for review!');
+      toast(savedPost.approved ? (t('published')||'Published') : (t('toast_pending_review')||'Submitted for review!'));
       Store.save();
       closeModal();
       renderHeader();
@@ -6096,26 +5727,30 @@ function fileToDataURL(file){
 /* ═══════════════════════════════════════════════════════════════════
    RECIPES
    ═══════════════════════════════════════════════════════════════════ */
+function savedRecipes(uid){ return (Store.state.saved || {})[uid] || []; }
+
 function renderRecipes(){
   const u = Store.user();
   const profile = Store.state.profiles[u.id];
   const list = $('#recipe-list');
   const filters = $('#recipe-filters');
   const cats = ['all', ...new Set(Store.state.recipes.map(r => r.cat))];
-  const chips = ['all', ...(profile ? ['foryou'] : []), ...cats.filter(c => c !== 'all')];
-  filters.innerHTML = chips.map(c => `<button class="chip ${recipeCatFilter===c?'on':''}" data-cat="${esc(c)}">${c==='all'?esc(t('all')||'All'):c==='foryou'?esc(t('foryou')||'✨ For You'):esc(cx(c))}</button>`).join('');
+  const chips = ['all', ...(profile ? ['foryou'] : []), 'favs', ...cats.filter(c => c !== 'all')];
+  filters.innerHTML = chips.map(c => `<button class="chip ${recipeCatFilter===c?'on':''}" data-cat="${esc(c)}">${c==='all'?esc(t('all')||'All'):c==='favs'?esc(t('favs')||'Favorites'):c==='foryou'?esc(t('foryou')||'✨ For You'):esc(cx(c))}</button>`).join('');
   filters.querySelectorAll('.chip').forEach(b => b.onclick = () => { recipeCatFilter = b.dataset.cat; renderRecipes(); });
   let recipes = Store.state.recipes.slice();
   if(recipeCatFilter === 'foryou' && profile){
     recipes = recipes.map(r => ({...r, _score: recipeMatchScore(r, profile)}))
                      .filter(r => r._score >= 80)
                      .sort((a,b) => b._score - a._score);
+  } else if(recipeCatFilter === 'favs'){
+    recipes = recipes.filter(r => savedRecipes(u.id).includes(r.id));
   } else if(recipeCatFilter !== 'all'){
     recipes = recipes.filter(r => r.cat === recipeCatFilter);
   }
   $('#recipe-count-lbl').textContent = recipes.length;
   if(!recipes.length){
-    list.innerHTML = `<div class="empty">${esc(recipeCatFilter==='foryou'?(t('no_match_recipes')||'No recipes match your profile.'):(t('empty_recipes')||'No recipes in this category.'))}</div>`;
+    list.innerHTML = `<div class="empty">${esc(recipeCatFilter==='favs'?t('no_favs'):recipeCatFilter==='foryou'?(t('no_match_recipes')||'No recipes match your profile.'):(t('empty_recipes')||'No recipes in this category.'))}</div>`;
     $('#submit-recipe').onclick = openRecipeSubmit;
     return;
   }
@@ -6131,8 +5766,8 @@ function renderRecipes(){
         <div class="rcard-desc">${esc(lx(r,'desc'))}</div>
         ${matchScore !== null && matchScore >= 80 ? `<div style="margin-bottom:8px">${matchBadge(matchScore)}</div>` : ''}
         <div class="rcard-meta">
-          <span>⏱ ${esc(r.prep)}</span>
-          <span class="rcard-rating">★ ${r.rating}</span>
+          ${r.prep ? `<span>⏱ ${esc(r.prep)}</span>` : '<span></span>'}
+          ${r._userSubmitted ? `<span>${esc(r.approved ? (LANG==='fr'?'Recette de membre':'Member recipe') : (t('pending')||'Pending'))}</span>` : ''}
         </div>
       </div>
     </div>`;
@@ -6151,35 +5786,33 @@ function openRecipe(id){
     <h2 style="text-align:center;margin:8px 0 6px">${esc(lx(r,'title'))}</h2>
     <p style="text-align:center;color:var(--muted);font-size:13px;margin-bottom:18px">${esc(lx(r,'desc'))}</p>
     <div style="display:flex;justify-content:space-around;padding:12px 0;background:var(--cream);border-radius:10px;margin-bottom:18px;font-size:12px">
-      <div style="text-align:center"><strong style="display:block;color:var(--brown);font-size:15px">⏱ ${esc(r.prep)}</strong>${esc(t('time_lbl')||'Time')}</div>
-      <div style="text-align:center"><strong style="display:block;color:var(--gold-deep);font-size:15px">★ ${r.rating}</strong>${esc(t('rating_lbl')||'Rating')}</div>
-      <div style="text-align:center"><strong style="display:block;color:var(--brown);font-size:15px">💾 ${r.saves}</strong>${esc(t('saves_lbl')||'Saves')}</div>
+      <div style="text-align:center"><strong style="display:block;color:var(--brown);font-size:15px">⏱ ${esc(r.prep || '—')}</strong>${esc(t('time_lbl')||'Time')}</div>
     </div>
     <h4 style="font-family:Cormorant Garamond,serif;color:var(--brown);font-size:18px;margin-bottom:10px">🧴 ${esc(t('ingredients')||'Ingredients')}</h4>
     <ul style="margin:0 0 18px 22px;color:var(--brown-mid);font-size:14px;line-height:1.9">${ingsArr.map(i=>`<li>${esc(i)}</li>`).join('')}</ul>
     <h4 style="font-family:Cormorant Garamond,serif;color:var(--brown);font-size:18px;margin-bottom:10px">📖 ${esc(t('steps')||'Steps')}</h4>
     <ol style="margin:0 0 18px 22px;color:var(--brown-mid);font-size:14px;line-height:1.9">${stepsArr.map(s=>`<li style="margin-bottom:6px">${esc(s)}</li>`).join('')}</ol>
-    <div class="lesson-box">💡 <strong>${esc(t('pro_tip')||'Pro tip')}:</strong> ${esc(lx(r,'tip'))}</div>
+    ${lx(r,'tip') ? `<div class="lesson-box">💡 <strong>${esc(t('pro_tip')||'Pro tip')}:</strong> ${esc(lx(r,'tip'))}</div>` : ''}
     <div class="modal-row">
       <button class="btn-cancel" onclick="closeModal()">${esc(t('close')||'Close')}</button>
+      ${(isAdmin() && r._userSubmitted && !r.approved) ? `<button class="btn-approve" id="rec-admin-ok">✓ ${esc(t('approve')||'Approve')}</button>` : ''}
       ${(isAdmin() && r._userSubmitted) ? `<button class="btn-reject" id="rec-admin-del">🗑 ${esc(t('admin_delete')||'Delete')}</button>` : ''}
-      <button class="bcta" id="rec-save">💾 ${esc(t('save_recipe')||'Save to favorites')}</button>
+      <button class="bcta" id="rec-save">${savedRecipes((Store.user()||{}).id).includes(r.id) ? '✕ ' + esc(t('unsave_recipe')||'Remove from favorites') : '💛 ' + esc(t('save_recipe')||'Save to favorites')}</button>
     </div>`);
   if(isAdmin() && r._userSubmitted){
     const db = $('#rec-admin-del');
     if(db) db.onclick = () => adminDeleteRecipe(r.id);
+    const ok = $('#rec-admin-ok');
+    if(ok) ok.onclick = () => adminApproveRecipe(r.id);
   }
   $('#rec-save').onclick = () => {
     const u = Store.user();
-    if(!u.savedRecipes) u.savedRecipes = [];
-    if(!u.savedRecipes.includes(r.id)){
-      u.savedRecipes.push(r.id);
-      Store.awardPoints(u.id, 2);
-      Store.save();
-      toast(t('toast_saved')||'Saved! +2 points');
-    }else{
-      toast(t('toast_already_saved')||'Already in your favorites');
-    }
+    const has = savedRecipes(u.id).includes(r.id);
+    if(!Store.state.saved) Store.state.saved = {};
+    Store.state.saved[u.id] = has ? savedRecipes(u.id).filter(x => x !== r.id) : [...savedRecipes(u.id), r.id];
+    Store.save();
+    toast(has ? (t('toast_unsaved')||'Removed') : (t('toast_saved')||'Saved'));
+    renderRecipes();
     closeModal();
     renderHeader();
   };
@@ -6217,14 +5850,14 @@ function openRecipeSubmit(){
       const cat = $('#r-cat').value, diff = $('#r-diff').value;
       let savedRecipe;
       if(window.Backend){
-        savedRecipe = await Backend.createRecipe({ title, desc, category: cat, diff, ings, steps, tip });
+        savedRecipe = await Backend.createRecipe({ title, desc, category: cat, diff, ings, steps, tip, approved: isAdmin() });
         // Points come from the points_on_recipe DB trigger (30 pts).
       } else {
         savedRecipe = {
           id: uid('r'), title, desc, cat, diff, hair:'All 4A-4C',
           emoji: ['🌿','🧴','✨','💧','🍯','🥥'][Math.floor(Math.random()*6)],
           bg: 'linear-gradient(135deg,#fde8a8,#f5d68a)',
-          prep:'15 min', rating:4.8, saves:0, ings, steps, tip,
+          prep:'', rating:0, saves:0, ings, steps, tip,
           contributedBy: u.id,
         };
       }
@@ -6233,7 +5866,8 @@ function openRecipeSubmit(){
         Store.state.recipes.push(savedRecipe);
       }
       Store.save();
-      toast(t('toast_recipe')||'Recipe added! +25 points');
+      if(!savedRecipe.approved) notifyAdmins({icon:'🧴', title: LANG==='fr' ? 'Nouvelle recette à relire' : 'New recipe to review', text: `${u.firstName} ${u.lastName}: ${title}`}, [u.id]);
+      toast(savedRecipe.approved ? (t('published')||'Published') : (t('toast_recipe')||'Recipe sent!'));
       closeModal();
       renderRecipes();
       renderHeader();
@@ -6357,9 +5991,7 @@ function renderLesson(){
   // Nav
   $('#lesson-prev').disabled = currentLesson === 0;
   $('#lesson-prev').style.opacity = currentLesson === 0 ? '0.4' : '1';
-  $('#lesson-next').disabled = currentLesson === lessons.length-1;
-  $('#lesson-next').style.opacity = currentLesson === lessons.length-1 ? '0.4' : '1';
-  $('#lesson-next').textContent = currentLesson === lessons.length-1
+    $('#lesson-next').textContent = currentLesson === lessons.length-1
     ? (t('finish')||'Finish ✓') : (t('next_lesson')||'Next Lesson →');
 }
 
@@ -6378,15 +6010,11 @@ function selectQuiz(opt, opts, quiz){
     if(!alreadyPassed){
       mp.quizPassed.push(currentLesson);
       if(!mp.completed.includes(currentLesson)) mp.completed.push(currentLesson);
-      Store.awardPoints(u.id, 25);
-      toast('+25 XP · ' + (t('lesson_done')||'Lesson complete'));
+      toast('✓ ' + (t('lesson_done')||'Lesson complete'));
       // Module completion
       if(mp.completed.length === currentModule.lessons.length){
-        Store.awardPoints(u.id, 100);
-        Store.addNotification(u.id, {icon:'🎓', title: t('mod_done_title')||'Module mastered!', text: `${lx(currentModule,'title')} · +100 XP`});
-        toast('🎓 +100 XP · ' + (t('mod_done_toast')||'Module completed!'));
-        const badge = `🎓 ${currentModule.title}`;
-        if(!u.badges.includes(badge)){ u.badges.push(badge); }
+        Store.addNotification(u.id, {icon:'🎓', title: t('mod_done_title')||'Module mastered!', text: lx(currentModule,'title')});
+        toast('🎓 ' + (t('mod_done_toast')||'Module completed!'));
       }
       Store.save();
       renderHeader();
@@ -6491,13 +6119,16 @@ function renderNotes(){
 function openNoteEditor(noteId){
   const u = Store.user();
   const existing = noteId ? (Store.state.notes[u.id]||[]).find(n => n.id === noteId) : null;
-  const moods = ['😊 Glowing','💪 Motivated','🌱 Growing','🤔 Curious','😴 Tired','✨ Inspired'];
+  const moods = LANG === 'fr'
+    ? ['😊 Rayonnante','💪 Motivée','🌱 En progrès','🤔 Curieuse','😴 Fatiguée','✨ Inspirée']
+    : ['😊 Glowing','💪 Motivated','🌱 Growing','🤔 Curious','😴 Tired','✨ Inspired'];
+  if(existing && existing.mood && !moods.includes(existing.mood)) moods.unshift(existing.mood);
   openModal(`<h2>${existing ? (t('edit_note')||'Edit entry') : (t('new_note')||'New journal entry')}</h2>
     <div class="fg"><label class="fl">${t('note_title')||'Title'}</label><input class="fi" id="n-title" value="${existing?esc(existing.title):''}" maxlength="80"></div>
-    <div class="fg"><label class="fl">${t('note_mood')||'Mood'}</label><select class="fi" id="n-mood">${moods.map(m=>`<option ${existing&&existing.mood===m?'selected':''}>${m}</option>`).join('')}</select></div>
+    <div class="fg"><label class="fl">${t('note_mood')||'Mood'}</label><select class="fi" id="n-mood">${moods.map(m=>`<option ${existing&&existing.mood===m?'selected':''}>${esc(m)}</option>`).join('')}</select></div>
     <div class="fg"><label class="fl">${t('note_text')||'Entry'}</label><textarea class="fi" id="n-text" rows="6" placeholder="${t('note_placeholder')||'How is your hair today?'}">${existing?esc(existing.text):''}</textarea></div>
     <div class="fg"><label class="fl">${t('note_routine')||'Routine (optional)'}</label><input class="fi" id="n-routine" value="${existing?esc(existing.routine||''):''}" placeholder="LCO method, scalp massage…"></div>
-    <div class="fg"><label class="fl">${t('note_tags')||'Tags (comma-separated)'}</label><input class="fi" id="n-tags" value="${existing?(existing.tags||[]).join(', '):''}"></div>
+    <div class="fg"><label class="fl">${t('note_tags')||'Tags (comma-separated)'}</label><input class="fi" id="n-tags" value="${existing?esc((existing.tags||[]).join(', ')):''}"></div>
     <div class="fg"><label class="fl">${t('note_photo')||'Photo (optional)'}</label><input type="file" class="fi" id="n-photo" accept="image/*"></div>
     <div class="modal-row">
       <button class="btn-cancel" onclick="closeModal()">${t('cancel')||'Cancel'}</button>
@@ -6531,8 +6162,7 @@ function openNoteEditor(noteId){
       toast(t('toast_note_update')||'Entry updated');
     }else{
       Store.state.notes[u.id].unshift(note);
-      Store.awardPoints(u.id, 5);
-      toast(t('toast_note')||'Entry saved! +5 points');
+      toast(t('toast_note')||'Entry saved!');
     }
     Store.save();
     closeModal();
@@ -6737,7 +6367,7 @@ function renderChallenges(){
     }).join('');
     return `<div class="post" style="margin-bottom:0">
       <div style="text-align:center;font-size:54px;margin-bottom:8px">${esc(ch.icon)}</div>
-      <div style="text-align:center;font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:var(--gold-deep);margin-bottom:4px">${esc(duration)} · +${num(ch.reward)} XP</div>
+      <div style="text-align:center;font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:var(--gold-deep);margin-bottom:4px">${esc(duration)}</div>
       <h3 style="font-family:Cormorant Garamond,serif;font-size:20px;text-align:center;color:var(--brown);font-weight:600;margin-bottom:6px">${esc(title)}</h3>
       <div style="font-size:13px;color:var(--muted);text-align:center;line-height:1.5;margin-bottom:14px">${esc(desc)}</div>
       <div class="lcard-prog" style="margin-bottom:6px"><div class="lcard-prog-bar" style="width:${pct}%"></div></div>
@@ -6763,13 +6393,9 @@ function toggleChallengeTask(chId, taskIdx){
     arr.splice(i, 1);
   }else{
     arr.push(taskIdx);
-    Store.awardPoints(u.id, 5);
     if(arr.length === tasks.length){
-      Store.awardPoints(u.id, ch.reward);
-      Store.addNotification(u.id, {icon:'🏆', title: t('challenge_done_title')||'Challenge mastered!', text: `${title} · +${ch.reward} XP`});
-      toast(`🏆 +${ch.reward} XP · ` + (t('challenge_done')||'Challenge completed!'));
-      const badge = `🏆 ${title}`;
-      if(!u.badges.includes(badge)){ u.badges.push(badge); }
+      Store.addNotification(u.id, {icon:'🏆', title: t('challenge_done_title')||'Challenge mastered!', text: title});
+      toast('🏆 ' + (t('challenge_done')||'Challenge completed!'));
     }
   }
   Store.save();
@@ -6795,15 +6421,11 @@ function renderProducts(){
   const addBtn = $('#add-product');
   if(addBtn) addBtn.onclick = () => openProductEditor(null);
   const cats = ['all', ...new Set(Store.state.products.map(p => p.cat))];
-  const chips = ['all', ...(profile ? ['foryou'] : []), ...cats.filter(c => c !== 'all')];
+  const chips = cats;
   filters.innerHTML = chips.map(c => `<button class="chip ${productCatFilter===c?'on':''}" data-cat="${esc(c)}">${c==='all'?esc(t('all')||'All'):c==='foryou'?esc(t('foryou')||'✨ For You'):esc(cx(c))}</button>`).join('');
   filters.querySelectorAll('.chip').forEach(b => b.onclick = () => { productCatFilter = b.dataset.cat; renderProducts(); });
   let products = Store.state.products.slice();
-  if(productCatFilter === 'foryou' && profile){
-    products = products.map(p => ({...p, _score: productMatchScore(p.id, profile)}))
-                       .filter(p => p._score >= 80)
-                       .sort((a,b) => b._score - a._score);
-  } else if(productCatFilter !== 'all'){
+  if(productCatFilter !== 'all'){
     products = products.filter(p => p.cat === productCatFilter);
   }
   if(!products.length){
@@ -6812,14 +6434,12 @@ function renderProducts(){
   }
   const admin = isAdmin();
   list.innerHTML = products.map(p => {
-    const score = profile ? productMatchScore(p.id, profile) : null;
     return `<div class="rcard" data-product="${esc(p.id)}" style="cursor:pointer">
       <div class="pcard-img" style="background:${esc(p.bg)}">${p.image ? `<img src="${esc(safeUrl(p.image))}" alt="" data-fallback="${esc(p.emoji)}" style="width:100%;height:100%;object-fit:contain;padding:8px" onerror="this.replaceWith(document.createTextNode(this.dataset.fallback))">` : esc(p.emoji)}</div>
       <div class="pcard-body">
         <div class="pcard-cat">${esc(p.brand)} · ${esc(cx(p.cat))}</div>
         <div class="pcard-name">${esc(lx(p,'name'))}</div>
         <div class="pcard-desc">${esc(lx(p,'desc'))}</div>
-        ${score !== null ? `<div style="margin-bottom:8px">${matchBadge(score)}</div>` : ''}
         ${(p.rating || p.price) ? `<div class="pcard-foot">
           ${p.rating ? `<span class="pcard-rating">★ ${esc(String(p.rating))} <span style="font-weight:400;color:var(--muted)">(${num(p.reviews)})</span></span>` : '<span></span>'}
           ${p.price ? `<span class="pcard-price">${esc(p.price)}</span>` : ''}
@@ -6842,13 +6462,11 @@ function openProduct(id){
   if(!p) return;
   const u = Store.user();
   const profile = u && Store.state.profiles[u.id];
-  const score = profile ? productMatchScore(p.id, profile) : null;
   const admin = isAdmin();
   openModal(`<div style="text-align:center;font-size:64px;background:${esc(p.bg)};border-radius:14px;padding:${p.image?'12px':'30px'};margin-bottom:18px">${p.image ? `<img src="${esc(safeUrl(p.image))}" alt="" data-fallback="${esc(p.emoji)}" style="max-width:100%;max-height:220px;object-fit:contain" onerror="this.replaceWith(document.createTextNode(this.dataset.fallback))">` : esc(p.emoji)}</div>
     <div style="font-size:11px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--gold-deep);text-align:center">${esc(p.brand)} · ${esc(cx(p.cat))}</div>
     <h2 style="text-align:center;margin:8px 0 6px">${esc(lx(p,'name'))}</h2>
     <p style="text-align:center;color:var(--muted);font-size:14px;line-height:1.6;margin-bottom:18px">${esc(lx(p,'desc'))}</p>
-    ${score !== null ? `<div style="text-align:center;margin-bottom:16px">${matchBadge(score)}</div>` : ''}
     ${(p.rating || p.reviews || p.price) ? `<div style="display:flex;justify-content:space-around;padding:12px 0;background:var(--cream);border-radius:10px;margin-bottom:18px;font-size:12px">
       ${p.rating ? `<div style="text-align:center"><strong style="display:block;color:var(--gold-deep);font-size:15px">★ ${esc(String(p.rating))}</strong>${esc(t('rating_lbl')||'Rating')}</div>` : ''}
       ${p.reviews ? `<div style="text-align:center"><strong style="display:block;color:var(--brown);font-size:15px">${num(p.reviews)}</strong>${esc(t('reviews_lbl')||'Reviews')}</div>` : ''}
@@ -6978,9 +6596,9 @@ function renderProfile(){
     $('#profile-sub').innerHTML = `${esc(u.hairType||profile.hairType||'')} ${u.location?'· '+esc(u.location):''}
       <div class="profile-traits">
         <span class="profile-trait">🔬 ${esc(profile.hairType)}</span>
-        <span class="profile-trait">💧 ${esc(profile.porosity)} porosity</span>
-        <span class="profile-trait">📏 ${esc(densityLabel)} density</span>
-        <span class="profile-trait">🎯 ${esc(profile.focus)}</span>
+        <span class="profile-trait">💧 ${esc(t('qrb_porosity')||'Porosity')} : ${esc(t('porosity_'+profile.porosity)||profile.porosity)}</span>
+        <span class="profile-trait">📏 ${esc(t('qrb_density')||'Density')} : ${esc(t('density_'+densityLabel)||densityLabel)}</span>
+        <span class="profile-trait">🎯 ${esc(t('focus_'+profile.focus)||profile.focus)}</span>
       </div>`;
   } else {
     $('#profile-sub').textContent = `${u.hairType||''} ${u.location?'· '+u.location:''}`;
@@ -7053,7 +6671,7 @@ function renderProfile(){
       renderProfile();
     }catch(err){
       console.error('Photo processing failed:', err);
-      const msg = (err && err.message === 'Too large') ? 'File too large (max 5MB)' : (t('err_photo')||'Could not process image');
+      const msg = (err && err.message === 'Too large') ? (t('photo_too_large')||'File too large (max 5MB)') : (t('err_photo')||'Could not process image');
       toast(msg);
     }finally{
       if(btn){ btn.disabled = false; btn.textContent = origText; }
@@ -7125,14 +6743,22 @@ function renderAdmin(){
     pendingList.querySelectorAll('[data-reject]').forEach(b => b.onclick = () => rejectPost(b.dataset.reject));
   }
 
+  const pendRec = Store.state.recipes.filter(r => r._userSubmitted && !r.approved);
+  if(pendRec.length){
+    const box = document.createElement('div');
+    box.innerHTML = `<h3 style="font-family:Cormorant Garamond,serif;font-size:18px;color:var(--brown);margin:14px 0 8px">🧴 ${esc(LANG==='fr' ? 'Recettes à relire' : 'Recipes to review')} (${pendRec.length})</h3>`
+      + pendRec.map(r => `<div class="thread" data-prec="${esc(r.id)}"><div style="flex:1"><div class="thread-title">${esc(r.title)}</div><div class="thread-meta">${esc(r.desc)}</div></div></div>`).join('');
+    pendingList.appendChild(box);
+    box.querySelectorAll('[data-prec]').forEach(el => el.onclick = () => openRecipe(el.dataset.prec));
+  }
+
   accessPanelInit();
   const memList = $('#admin-members-list');
   memList.innerHTML = Store.state.users.map(m => `<div class="thread" style="cursor:default">
     <div style="flex:1">
       <div class="thread-title">${esc(m.firstName)} ${esc(m.lastName)} ${m.role==='admin'?'👑':''}</div>
       <div class="thread-meta">
-        <span>${esc(m.email)}</span>
-        <span>· ${esc(m.hairType||'')}</span>
+        <span>${esc(m.hairType||'')}</span>
         <span>· ${num(m.points)} pts</span>
         <span>· ${esc(accessLabel(m.accessUntil))}</span>
       </div>
@@ -7225,7 +6851,7 @@ async function approvePost(id){
     Store.state.pendingPosts.splice(i, 1);
     try { if(window.Backend) await Backend.awardPoints(p.userId, 10); } catch(e){}
     const preview = (p.title || '').toString() || ((p.body||'').slice(0,40) + ((p.body||'').length>40?'…':''));
-    try { if(window.Backend) await Backend.addNotification(p.userId, {icon:'✨', title: t('post_approved')||'Your post is live!', text: preview + ' · +10 XP', postId: p.id}); } catch(e){}
+    try { if(window.Backend) await Backend.addNotification(p.userId, {icon:'✨', title: t('post_approved')||'Your post is live!', text: preview + ' · +10 points', postId: p.id}); } catch(e){}
     Store.save();
     toast(t('toast_approved')||'Post approved');
     renderAdmin();
@@ -7271,6 +6897,20 @@ async function adminDeletePost(id){
   } catch(e){ console.warn('admin delete post failed:', e); toast(t('err_sync')||'Could not delete.'); }
 }
 
+async function adminApproveRecipe(id){
+  if(!isAdmin()) return;
+  try {
+    if(window.Backend) await Backend.updateRecipe(id, { approved: true });
+    const r = Store.state.recipes.find(x => x.id === id);
+    if(r){
+      r.approved = true;
+      if(r.userId && window.Backend) Backend.addNotification(r.userId, {icon:'🧴', title: LANG==='fr' ? 'Ta recette est en ligne !' : 'Your recipe is live!', text: r.title}).catch(() => {});
+    }
+    Store.save(); closeModal(); renderRecipes(); if(currentTab === 'admin') renderAdmin();
+    toast(LANG==='fr' ? 'Recette approuvée' : 'Recipe approved');
+  } catch(e){ console.warn('approve recipe failed:', e); toast(t('err_sync')||'Could not approve.'); }
+}
+
 async function adminDeleteRecipe(id){
   if(!isAdmin()) return;
   if(!confirm(t('confirm_admin_delete')||'Delete this for everyone? This cannot be undone.')) return;
@@ -7278,7 +6918,7 @@ async function adminDeleteRecipe(id){
     if(window.Backend) await Backend.deleteRecipe(id);
     Store.state.recipes = Store.state.recipes.filter(r => r.id !== id);
     Store.save();
-    closeModal(); renderRecipes();
+    closeModal(); renderRecipes(); if(currentTab === 'admin') renderAdmin();
     toast(t('toast_deleted')||'Deleted');
   } catch(e){ console.warn('admin delete recipe failed:', e); toast(t('err_sync')||'Could not delete.'); }
 }
@@ -7402,13 +7042,13 @@ function renderAside(){
 function renderNotifications(){
   const u = Store.user();
   const list = $('#notif-list');
-  const notes = (Store.state.notifications[u.id] || []).slice().reverse();
+  const notes = (Store.state.notifications[u.id] || []).slice().sort((a,b) => num(b.createdAt) - num(a.createdAt));
   if(!notes.length){
     list.innerHTML = `<div style="padding:24px 18px;text-align:center;color:var(--muted);font-size:13px">${t('no_notifs')||'No notifications yet'}</div>`;
     return;
   }
-  list.innerHTML = notes.slice(0,20).map(n => `<div class="notif-item ${n.read?'':'unread'}" data-nid="${n.id}">
-    <div class="notif-icon">${n.icon}</div>
+  list.innerHTML = notes.slice(0,20).map(n => `<div class="notif-item ${n.read?'':'unread'}" data-nid="${esc(n.id)}">
+    <div class="notif-icon">${esc(n.icon)}</div>
     <div class="notif-body">
       <div class="notif-title">${esc(n.title)}</div>
       <div class="notif-text">${esc(n.text)}</div>
@@ -7418,7 +7058,7 @@ function renderNotifications(){
   list.querySelectorAll('[data-nid]').forEach(it => it.onclick = () => {
     const id = it.dataset.nid;
     const n = (Store.state.notifications[u.id]||[]).find(x => x.id === id);
-    if(n){ n.read = true; Store.save(); }
+    if(n && !n.read){ n.read = true; Store.save(); if(window.Backend) Backend.markNotificationRead(id).catch(() => {}); }
     it.classList.remove('unread');
     updateNotifBadge();
     if(n && n.postId) goToPost(n.postId);
@@ -7546,15 +7186,16 @@ async function hydrateFromBackend(){
         Store.state.notifications[uid] = data.notifications[uid];
       });
     }
-    // Merge user-submitted recipes into the seed recipes array (avoiding dupes)
-    if(data.userRecipes && data.userRecipes.length){
-      const existing = new Set(Store.state.recipes.map(r => r.id));
-      data.userRecipes.forEach(r => { if(!existing.has(r.id)) Store.state.recipes.push(r); });
-    }
-    // Products — admin-managed catalogue replaces the local seed when present
-    if(data.products && data.products.length){
-      Store.state.products = data.products;
-    }
+    // Recettes des membres : la liste de la base fait foi (une recette supprimee disparait)
+    Store.state.recipes = [...SEED_RECIPES, ...(data.userRecipes || [])];
+    // Produits : catalogue de la base
+    if(data.products && data.products.length) Store.state.products = data.products;
+    // Profil capillaire garde dans le compte : le meme sur tous les appareils
+    const mine = (data.users || []).find(x => x.id === Backend.currentUserId);
+    const localP = Store.state.profiles[Backend.currentUserId];
+    if(mine && mine.hairProfile && mine.hairProfile.porosity && (!localP || num(mine.hairProfile.completedAt) >= num(localP.completedAt)))
+      Store.state.profiles[mine.id] = mine.hairProfile;
+    else if(mine && localP && localP.porosity) Backend.updateProfile({ hairProfile: localP }).catch(() => {});
     // Set sessionStorage so Store.user() works
     Store.setSession(Backend.currentUserId);
     // Ensure currentUser exists in Store; if not (e.g. profile creation lag), add a minimal fallback
@@ -7592,28 +7233,14 @@ async function hasForumAccess(){
   try {
     if(!window.sb || typeof window.sb.rpc !== 'function') {
       console.warn('[forum] window.sb indisponible ou incomplet');
-      return false;
+      return null;
     }
     const { data, error } = await window.sb.rpc('has_forum_access');
-    if(error){ console.warn('[forum] has_forum_access:', error.message); return false; }
+    if(error){ console.warn('[forum] has_forum_access:', error.message); return null; }   // null = panne, pas un refus
     return data === true;
-  } catch(e){ console.warn('[forum] has_forum_access a echoue:', e); return false; }
+  } catch(e){ console.warn('[forum] has_forum_access a echoue:', e); return null; }
 }
 
-/* ── passerelle forum <-> studio : même compte, mais chaque appli garde
-   sa session dans un format différent (le forum utilise le SDK Supabase,
-   le Studio un localStorage maison) — un jeton dans le fragment d'URL
-   (#h=...) évite de se reconnecter en changeant d'appli, jamais envoyé
-   à un serveur. ── */
-async function consumeHandoff(){
-  var m = /^#h=([^.]+\.[^.]+\.[^.]+)\.(.+)$/.exec(location.hash);  // jeton = a.b.c
-  if(!m) return false;
-  try { history.replaceState(null, '', location.pathname + location.search); } catch(e){}
-  try {
-    await sb.auth.setSession({ access_token: decodeURIComponent(m[1]), refresh_token: decodeURIComponent(m[2]) });
-    return true;
-  } catch(e){ console.warn('[forum] handoff failed:', e); return false; }
-}
 /* Le site, le Studio et le forum sont sur la meme adresse : ils se passent la
    connexion par le navigateur (« sgp_session »), sans jeton dans les liens.
    Cette session-la fait foi : c'est le compte affiche dans « Mon compte ». */
@@ -7693,6 +7320,21 @@ async function setupTrial(){
   } catch(e){}
 }
 
+/* La connexion n'a pas repondu : on ne dit surtout pas « pas d'acces ». */
+function showOffline(){
+  const fr = LANG === 'fr';
+  ['ap','fp','pw'].forEach(id => { const el = document.getElementById(id); if(el) el.classList.remove('on'); });
+  if(document.getElementById('offline')) return;
+  const d = document.createElement('div');
+  d.id = 'offline';
+  d.style.cssText = 'max-width:460px;margin:0 auto;padding:80px 22px;text-align:center;line-height:1.6';
+  d.innerHTML = `<h1 style="font-family:Georgia,serif;font-size:25px;margin:0 0 12px">${fr ? 'La connexion ne répond pas' : 'The connection is not answering'}</h1>
+    <p style="margin:0 0 20px">${fr ? 'Ton accès n\'a pas changé. Vérifie ton internet, puis réessaie.' : 'Your access has not changed. Check your internet, then try again.'}</p>
+    <button type="button" class="bcta">${fr ? 'Réessayer' : 'Try again'}</button>`;
+  d.querySelector('button').onclick = () => location.reload();
+  document.body.appendChild(d);
+}
+
 function showPaywall(){
   const ap = document.getElementById('ap'), fp = document.getElementById('fp'), pw = document.getElementById('pw');
   if(ap) ap.classList.remove('on');
@@ -7707,9 +7349,11 @@ function showPaywall(){
     const until = u && (u.access_until || u.accessUntil);
     const el = document.getElementById('pw-status');
     if(el && until){
+      const [y, m, j] = String(until).slice(0,10).split('-').map(Number);
+      const day = new Date(y, m-1, j).toLocaleDateString(LANG === 'fr' ? 'fr-FR' : 'en-US', {day:'numeric', month:'long', year:'numeric'});
       el.textContent = (LANG === 'fr')
-        ? 'Ton accès a expiré le ' + until + '.'
-        : 'Your access expired on ' + until + '.';
+        ? 'Ton accès s\'est terminé le ' + day + '. Tes données sont gardées.'
+        : 'Your access ended on ' + day + '. Your data is kept.';
     }
   } catch(e){}
   const out = document.getElementById('pw-signout');
@@ -7723,7 +7367,10 @@ async function bootApp(){
   // Hydrate from Supabase before rendering — guarantees we have live data
   await hydrateFromBackend();
   // la base refuse les lectures sans abonnement : montrer l'offre, pas un forum vide
-  if(!(await hasForumAccess())){ showPaywall(); return; }
+  let access = await hasForumAccess();
+  if(access === null){ await new Promise(r => setTimeout(r, 1500)); access = await hasForumAccess(); }
+  if(access === null){ showOffline(); return; }
+  if(!access){ showPaywall(); return; }
   showApp();
   renderHeader();
   renderCurrentTab();
@@ -7772,7 +7419,7 @@ async function init(){
     applyLang();
     setupAuth();
     setupRouter();
-    if(!(await consumeHandoff())) await adoptSiteSession();
+    await adoptSiteSession();
     // Check Supabase session — if logged in, hydrate and show app
     if(window.Backend){
       try {
@@ -7847,6 +7494,7 @@ const profileToUser = (p) => ({
   points: num(p.points),
   role: p.role || 'member',
   accessUntil: p.access_until || null,
+  hairProfile: p.hair_profile || null,
   joinedAt: new Date(p.created_at).getTime(),
   password: '',  // never expose
 });
@@ -8080,7 +7728,7 @@ const Backend = {
     const threads = (threadsRes.data || []).map(r => dbThreadToApp(r, messagesByThread));
 
     // Recipes — merge user-submitted with seeds
-    const userRecipes = (recipesRes.data || []).filter(r => r.approved).map(dbRecipeToApp);
+    const userRecipes = (recipesRes.data || []).map(dbRecipeToApp);
 
     // Products — admin-managed catalogue (replaces local seed when present)
     const products = (productsRes && productsRes.data || []).map(dbProductToApp);
@@ -8224,14 +7872,15 @@ const Backend = {
     return dbMessageToApp(data);
   },
 
-  async createRecipe({ title, desc, category, diff, ings, steps, tip }){
+  async createRecipe({ title, desc, category, diff, ings, steps, tip, approved }){
+    const isAdminRow = !!approved;
     const userId = this.currentUserId;
     if(!userId) throw new Error('Not signed in');
     const { data, error } = await sb.from('recipes').insert({
       user_id: userId,
       title, desc_text: desc, category, diff,
       ingredients: ings, steps, tip,
-      approved: true,  // Launch mode: auto-approve so users see their recipes immediately
+      approved: isAdminRow,  // relue par l'admin avant d'etre visible pour toutes
     }).select().single();
     if(error) throw error;
     return dbRecipeToApp(data);
@@ -8390,6 +8039,12 @@ const Backend = {
     const userId = this.currentUserId;
     if(!userId) return;
     await sb.from('notifications').update({ read: true }).eq('user_id', userId).eq('read', false);
+  },
+
+  async markNotificationRead(id){
+    const userId = this.currentUserId;
+    if(!userId || !isUuid(id)) return;
+    await sb.from('notifications').update({ read: true }).eq('user_id', userId).eq('id', id);
   },
 
   // ─── ADMIN ────────────────────────────────────────────────────────

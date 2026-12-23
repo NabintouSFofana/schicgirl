@@ -27,8 +27,6 @@
     } catch (e) { return {}; }
   }
   function currentUser() {
-    var m = /^#h=([^.]+\.[^.]+\.[^.]+)\.(.+)$/.exec(location.hash);
-    if (m) return claims(decodeURIComponent(m[1])).sub || null;
     var s = parse(get(SESSION));
     return (s && s.access_token && claims(s.access_token).sub) || null;
   }

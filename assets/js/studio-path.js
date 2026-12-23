@@ -162,7 +162,7 @@
     var name = (p.name || '').trim();
     return '<div class="card pf-card"><div class="pf-head"><span class="pill">'
       + t('Hair Profile Card', 'Fiche Profil Capillaire') + '</span>'
-      + (name ? '<span class="pf-name">' + name + '</span>' : '') + '</div>'
+      + (name ? '<span class="pf-name">' + sgEsc(name) + '</span>' : '') + '</div>'
       + rows
       + (missing ? '<button class="btn" style="margin-top:12px" onclick="go(\'diagnosis\')">'
           + t('Answer the ' + missing + ' missing question' + (missing > 1 ? 's' : '') + ' →',
@@ -205,8 +205,8 @@
       + '<h3 class="sec" style="margin-top:24px">' + t('Your order', 'Ton ordre') + '</h3>'
       + '<div class="pth-wrap">' + cards + '</div>'
       + comp('tip', '✦ ' + t('Nothing is locked', 'Rien n\'est verrouillé'),
-          t('You paid for all six. This is the order I would put them in for your hair — open any of them whenever you like.',
-            'Tu as payé les six. C\'est l\'ordre que je choisirais pour tes cheveux — ouvre celui que tu veux, quand tu veux.'));
+          t('All six are included. This is the order I would put them in for your hair — open any of them whenever you like.',
+            'Les six sont inclus. C\'est l\'ordre que je choisirais pour tes cheveux — ouvre celui que tu veux, quand tu veux.'));
   }
 
   /* ---------- wire into the app ---------- */

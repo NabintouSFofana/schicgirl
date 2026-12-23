@@ -84,8 +84,9 @@
   /* ---- next wash day (self-contained: S.lastWash + porosity interval) ---- */
   function washInterval(){
     var p=String((S.profile&&(S.profile.porosity||S.profile.poro))||'').toLowerCase();
+    if(S.profile&&S.profile.scalp==='oily') return 6;
     if(p.indexOf('high')>=0||p.indexOf('haute')>=0) return 6;
-    if(p.indexOf('low')>=0||p.indexOf('basse')>=0) return 10;
+    if(p.indexOf('low')>=0||p.indexOf('basse')>=0) return 12;
     return 8;
   }
   function fmt(d){ return d.toLocaleDateString(lang()==='fr'?'fr-FR':'en-US',{weekday:'short',day:'numeric',month:'short'}); }

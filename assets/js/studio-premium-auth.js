@@ -46,20 +46,6 @@
     } catch (e) {}
   }
 
-  /* ── passerelle forum <-> studio : le même compte ouvre les deux, mais
-     chaque appli garde sa session dans un format différent (ici un
-     localStorage maison, le forum utilise le SDK Supabase) — un jeton
-     passé dans le fragment d'URL (#h=...) évite d'avoir à se reconnecter
-     en changeant d'appli — jamais envoyé à un serveur. ── */
-  (function consumeHandoff() {
-    /* un jeton contient lui-meme deux points : a.b.c, puis .renouvellement */
-    var m = /^#h=([^.]+\.[^.]+\.[^.]+)\.(.+)$/.exec(location.hash);
-    if (!m) return;
-    try {
-      history.replaceState(null, "", location.pathname + location.search);
-    } catch (e) {}
-    saveSession({ access_token: decodeURIComponent(m[1]), refresh_token: decodeURIComponent(m[2]), email: "" });
-  })();
   function updateForumLink() {
     var a = document.querySelector(".sgp-forum-link");
     if (!a) return;
@@ -210,7 +196,9 @@
       '<input type="password" id="sgpPassword" placeholder="Mot de passe · Password" autocomplete="current-password"/>' +
       '<button class="sgp-btn" id="sgpGo">Entrer · Enter →</button>' +
       '<p class="sgp-err" id="sgpErr"></p>' +
-      '<p class="sgp-help">Pas encore abonnée ? <a href="https://schicgirl.me/fr/le-cercle/">Rejoindre Le Cercle</a><br/>' +
+      '<p class="sgp-help"><a href="mon-compte.html">Mot de passe oublié ? · Forgot password?</a></p>' +
+      '<p class="sgp-help">Pas encore abonnée ? <a href="mon-compte.html">7 jours d\'essai gratuit · 7-day free trial</a><br/>' +
+      '<a href="https://schicgirl.me/fr/le-cercle/">Voir Le Cercle · See The Circle</a><br/>' +
       "Un souci ? Écris-moi sur <a href=\"https://facebook.com/schicgirl\">Facebook</a> 💛</p>" +
       "</div></div>"
     );
@@ -238,6 +226,14 @@
   function hideLock() {
     var el = document.getElementById("sgpLock");
     if (el) el.parentNode.removeChild(el);
+  }
+  function authMsg(e) {
+    var m = String((e && e.message) || e);
+    if (/invalid login/i.test(m)) return "Email ou mot de passe incorrect · Wrong email or password";
+    if (/already (registered|exists)/i.test(m)) return "Ce compte existe déjà : clique sur « Se Connecter » · This account already exists: use Sign In";
+    if (/rate|too many/i.test(m)) return "Trop d'essais. Attends quelques minutes · Too many tries. Wait a few minutes";
+    if (/failed to fetch|network/i.test(m)) return "Pas de connexion internet · No internet connection";
+    return m.slice(0, 140);
   }
   function trySubmit() {
     var email = normEmail(document.getElementById("sgpEmail").value),
@@ -269,7 +265,7 @@
       saveSession({ access_token: data.access_token, refresh_token: data.refresh_token, email: email });
       afterLogin();
     }).catch(function (e) {
-      err.textContent = String((e && e.message) || e).slice(0, 140);
+      err.textContent = authMsg(e);
       btn.textContent = was;
     });
   }
@@ -327,7 +323,10 @@
       }
       S[key] = loc;
     });
-    if (remote.streak && (!S.streak || remote.streak > S.streak)) S.streak = remote.streak;
+    /* la serie continue seulement si l'autre appareil a ete ouvert aujourd'hui ou hier */
+    var gap = Math.round((new Date(new Date().toDateString()) - new Date(remote.lastDay)) / 864e5);
+    if (remote.streak && (gap === 0 || gap === 1)) S.streak = Math.max(S.streak || 0, remote.streak + gap);
+    if (remote.lastWash && (!S.lastWash || new Date(remote.lastWash) > new Date(S.lastWash))) S.lastWash = remote.lastWash;
     sv();
   }
   function pullRemote(done) {

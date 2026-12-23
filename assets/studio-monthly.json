@@ -10,8 +10,47 @@
     "Keep this separate from Le Cercle's monthly exclusive - Le Cercle is sold on having",
     "its own content, so do not put the same thing in both."
   ],
-  "updated": "2026-07-29",
+  "updated": "2026-12-23",
   "entries": [
+    {
+      "month": "2027-02",
+      "kicker_en": "Focus of the month",
+      "kicker_fr": "Le focus du mois",
+      "title_en": "February: detangle without losing length",
+      "title_fr": "Février : démêler sans perdre de longueur",
+      "body_en": "<p>A lot of length is lost on detangling day. Not because of the comb, but because we go too fast on hair that is too dry.</p><p><b>The gentle order:</b></p><ul><li><b>Water first, then conditioner.</b> Your fingers must slide. If they catch, add more water.</li><li><b>Small sections.</b> Eight to twelve, each one clipped or twisted once done.</li><li><b>Fingers, then a wide-tooth comb.</b> Start at the ends and go up slowly to the roots.</li></ul><p><b>Look at what falls.</b> A long hair with a small white bulb was ready to go: that is normal. Many short pieces without a bulb is breakage: slow down and add moisture. If you lose much more than usual, see a dermatologist.</p>",
+      "body_fr": "<p>Beaucoup de longueur se perd le jour du démêlage. Ce n'est pas la faute du peigne : on va trop vite, sur des cheveux trop secs.</p><p><b>Le bon ordre, tout doux :</b></p><ul><li><b>D'abord l'eau, puis l'après-shampoing.</b> Tes doigts doivent glisser. S'ils accrochent, remets de l'eau.</li><li><b>De petites sections.</b> Huit à douze, attachées ou vanillées une fois finies.</li><li><b>Les doigts, puis un peigne à dents larges.</b> Commence par les pointes et remonte doucement vers les racines.</li></ul><p><b>Regarde ce qui tombe.</b> Un cheveu long avec un petit bulbe blanc devait tomber : c'est normal. Beaucoup de petits bouts sans bulbe, c'est de la casse : ralentis et hydrate. Si tu en perds beaucoup plus que d'habitude, va voir un dermatologue.</p>",
+      "link_en": "/en/why-nothing-works/",
+      "link_fr": "/fr/pourquoi-rien-ne-fonctionne/",
+      "cta_en": "Understand your hair →",
+      "cta_fr": "Comprendre tes cheveux →"
+    },
+    {
+      "month": "2027-01",
+      "kicker_en": "Focus of the month",
+      "kicker_fr": "Le focus du mois",
+      "title_en": "January: one change, four weeks",
+      "title_fr": "Janvier : un seul changement, quatre semaines",
+      "body_en": "<p>In January we want to change everything: new products, new routine, new habits. Then in February we do not know what worked.</p><p><b>This month, do this instead:</b></p><ul><li><b>Pick one problem.</b> Dryness, breakage or knots. Only one.</li><li><b>Change one thing.</b> The order of your products, the day of your mask, or the way you detangle.</li><li><b>Write it down.</b> One line after each wash day in Trackers. Keep it going for four weeks.</li></ul><p>Today, take a photo and measure your hair stretched, at three spots. At the end of the month, look at « Your 90 days ». You will decide with facts.</p>",
+      "body_fr": "<p>En janvier, on veut tout changer : nouveaux produits, nouvelle routine, nouvelles habitudes. Et en février, on ne sait plus ce qui a marché.</p><p><b>Ce mois-ci, fais plutôt ça :</b></p><ul><li><b>Choisis un problème.</b> La sécheresse, la casse ou les nœuds. Un seul.</li><li><b>Change une chose.</b> L'ordre de tes produits, le jour de ton masque, ou ta façon de démêler.</li><li><b>Note-le.</b> Une ligne après chaque lavage, dans Suivis. Tiens quatre semaines.</li></ul><p>Aujourd'hui, prends une photo et mesure tes cheveux étirés, à trois endroits. À la fin du mois, regarde « Tes 90 jours ». Tu décideras avec des faits.</p>",
+      "link_en": "/en/build-my-hair-routine/",
+      "link_fr": "/fr/creer-ma-routine-capillaire/",
+      "cta_en": "The routine guide →",
+      "cta_fr": "Le guide de la routine →"
+    },
+    {
+      "month": "2026-12",
+      "kicker_en": "Focus of the month",
+      "kicker_fr": "Le focus du mois",
+      "title_en": "December: the holiday style that keeps your edges",
+      "title_fr": "Décembre : la coiffure de fête qui garde tes contours",
+      "body_en": "<p>In December we braid tighter, because we want the style to last until January. Your edges pay for it.</p><p><b>Three things to check this month:</b></p><ul><li><b>In the chair.</b> If it hurts, say so right away and ask to redo it looser. Pain is not the price of a neat style.</li><li><b>The same evening.</b> Raise your eyebrows. If the skin pulls or small bumps appear, take out the front row.</li><li><b>When it comes out.</b> Wait a few days before the next braids. Detangle with water and conditioner, from the ends up.</li></ul><p>If pain, bumps or thinner edges stay, see a dermatologist.</p>",
+      "body_fr": "<p>En décembre, on tresse plus serré, parce qu'on veut que ça tienne jusqu'en janvier. Ce sont tes contours qui paient.</p><p><b>Trois choses à vérifier ce mois-ci :</b></p><ul><li><b>Sur la chaise.</b> Si ça fait mal, dis-le tout de suite et demande de refaire moins serré. La douleur n'est pas le prix d'une belle coiffure.</li><li><b>Le soir même.</b> Lève les sourcils. Si la peau tire ou si de petits boutons sortent, défais la première rangée.</li><li><b>Quand tu défais.</b> Attends quelques jours avant les prochaines tresses. Démêle avec de l'eau et de l'après-shampoing, en partant des pointes.</li></ul><p>Si la douleur, les boutons ou des contours clairsemés restent, va voir un dermatologue.</p>",
+      "link_en": "/en/protective-styles/",
+      "link_fr": "/fr/coiffures-protectrices/",
+      "cta_en": "Gentle styles →",
+      "cta_fr": "Les coiffures douces →"
+    },
     {
       "month": "2026-08",
       "kicker_en": "Focus of the month",

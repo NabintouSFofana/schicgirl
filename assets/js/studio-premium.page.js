@@ -97,7 +97,7 @@ function crsReader(c,d,mid){var mods=d.modules,ix=-1;
  }else h+='<span></span>';
  h+='</div>';
  h+='<div class="crs-note">'+(done[m.id]
-  ?t('Your progress is saved on this device.','Ta progression est enregistrée sur cet appareil.')
+  ?t('Your progress is saved in your account.','Ta progression est enregistrée dans ton compte.')
   :t('Validate this lesson to unlock the next one.','Valide cette leçon pour débloquer la suivante.'))+'</div>';
  return h}
 function crsOpen(cid,mid){var c=crsById(cid),k=c.file+'-'+(L==='fr'?'fr':'en'),d=CRS_CACHE[k];

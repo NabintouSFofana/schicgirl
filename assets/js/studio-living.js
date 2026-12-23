@@ -55,7 +55,7 @@
 
   /* Views you read are not sections you complete — counting them would quietly
      inflate the denominator and make her look further behind than she is. */
-  var NOT_COMPLETABLE = { 'live-new': 1, 'live-90': 1, 'crs-path': 1, 'home': 1 };
+  var NOT_COMPLETABLE = SG_NOCOUNT;
 
   function lessonsDone() {
     var done = 0, total = 0;
@@ -176,8 +176,8 @@
       }
     }
     return head(t('Start', 'Commencer'), t('New this month', 'Nouveau ce mois-ci'),
-      t('Your Studio is not finished — it grows. Something new lands here every month, and it stays yours.',
-        'Ton Studio n\'est pas figé — il grandit. Quelque chose de nouveau arrive ici chaque mois, et ça reste à toi.'))
+      t('Your Studio is not finished — it grows. Something new lands here every month, and the earlier ones stay just below.',
+        'Ton Studio n\'est pas figé — il grandit. Quelque chose de nouveau arrive ici chaque mois, et les anciens restent juste en dessous.'))
       + inner;
   }
 
