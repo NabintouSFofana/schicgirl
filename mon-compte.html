@@ -191,7 +191,11 @@
   var tab = "login";      // login | signup | reset
   var busy = false;
   var msg = null;         // {type:'err'|'ok', fr:'', en:''}
-  var state = { access: null, profile: null };
+  var state = { access: null, profile: null, trial: null };
+  /* Essai de 7 jours : visible seulement avec ?essai=1 tant qu'il n'est pas
+     ouvert a toutes. Pour l'ouvrir : ESSAI_OUVERT = true (ici et dans forum/). */
+  var ESSAI_OUVERT = false;
+  var ESSAI = ESSAI_OUVERT || /[?&]essai=1/.test(location.search);
 
   var FR = function () { return SGSite.lang === "fr"; };
   var e = SGSite.esc;
@@ -370,7 +374,22 @@
     }
 
     /* Bandeau d'etat */
-    if (active) {
+    var tr = state.trial || {};
+    if (active && tr.on_trial) {
+      h += '<div class="status status-on"><span class="dot-ind"></span>' +
+             '<b>' + e(T("Ton essai gratuit est en cours", "Your free trial is running")) + '</b>' +
+             '<span class="sub">' +
+               e(T("Tout est ouvert jusqu'au ", "Everything is open until ") +
+                 SGSite.fmtDate(String(tr.until).slice(0, 10)) +
+                 T(". Ensuite l'accès s'arrête tout seul. Rien n'est prélevé.",
+                   ". Then access stops by itself. Nothing is charged.")) + '</span></div>' +
+           '<div class="panel" style="text-align:center;margin-bottom:18px">' +
+             '<p class="hint" style="margin:0 0 14px">' +
+               e(T("Tu veux continuer après l'essai ? C'est 12 € par mois (environ 8 000 FCFA), et tu arrêtes quand tu veux.",
+                   "Want to continue after the trial? It's $13 a month, and you cancel anytime.")) + '</p>' +
+             '<a class="btn btn-ghost" href="le-cercle.html">' +
+               e(T("Continuer avec Le Cercle", "Continue with The Circle")) + '</a></div>';
+    } else if (active) {
       h += '<div class="status status-on"><span class="dot-ind"></span>' +
              '<b>' + e(T("Ton abonnement est actif", "Your membership is active")) + '</b>' +
              (p.access_until
@@ -378,6 +397,36 @@
                    SGSite.fmtDate(String(p.access_until).slice(0, 10))) + '</span>'
                : '') +
            '</div>';
+    } else if (state.access === false && ESSAI && state.trial && !tr.used) {
+      h += '<div class="panel" style="text-align:center;margin-bottom:18px">' +
+             '<h3>' + e(T("Essaie Le Cercle 7 jours", "Try The Circle for 7 days")) + '</h3>' +
+             '<p class="hint">' +
+               e(T("7 jours gratuits, sans carte. Ensuite : 12 € par mois (environ 8 000 FCFA) si tu veux continuer. Rien n'est prélevé tout seul.",
+                   "7 free days, no card. After that: $13 a month if you want to continue. Nothing is charged automatically.")) + '</p>' +
+             '<button class="btn btn-gold" id="btnTrial"' + (busy ? " disabled" : "") + '>' +
+               e(busy ? T("Un instant…", "One moment…") : T("Commencer mes 7 jours", "Start my 7 days")) + '</button>' +
+             '<p class="hint" style="margin:14px 0 0">' +
+               e(T("Une seule fois par compte.", "Once per account.")) + ' <a href="le-cercle.html" style="color:var(--gold-deep);font-weight:600">' +
+               e(T("Ou m'abonner directement", "Or subscribe now")) + '</a></p>' +
+             '<p class="hint" style="margin:8px 0 0">' +
+               e(T("Déjà payé ? Écris-moi et j'ouvre ton accès.", "Already paid? Email me and I'll open your access.")) +
+               ' <a href="contact.html" style="color:var(--gold-deep);font-weight:600">' +
+               e(T("Me contacter", "Contact me")) + '</a></p>' +
+           '</div>';
+    } else if (state.access === false && tr.used) {
+      h += '<div class="status status-off"><span class="dot-ind"></span>' +
+             '<b>' + e(T("Ton accès est terminé", "Your access has ended")) + '</b>' +
+             '<span class="sub">' +
+               e(T("Ton essai gratuit a déjà été utilisé, et rien n'a été prélevé pour lui. Pour continuer, c'est 12 € par mois (environ 8 000 FCFA), et tu arrêtes quand tu veux.",
+                   "Your free trial has already been used, and nothing was charged for it. To continue, it's $13 a month, and you cancel anytime.")) +
+             '</span></div>' +
+           '<div class="panel" style="text-align:center;margin-bottom:18px">' +
+             '<a class="btn btn-gold" href="le-cercle.html">' +
+               e(T("Rejoindre Le Cercle", "Join The Circle")) + '</a>' +
+             '<p class="hint" style="margin:14px 0 0">' +
+               e(T("Déjà payé ? Écris-moi et j'ouvre ton accès.", "Already paid? Email me and I'll open your access.")) +
+               ' <a href="contact.html" style="color:var(--gold-deep);font-weight:600">' +
+               e(T("Me contacter", "Contact me")) + '</a></p></div>';
     } else if (state.access === false) {
       h += '<div class="status status-off"><span class="dot-ind"></span>' +
              '<b>' + e(T("Ton abonnement n'est pas actif", "Your membership isn't active")) + '</b>' +
@@ -586,6 +635,20 @@
         .catch(function (err) { say("err", humanError(err), humanError(err)); done(); });
     });
 
+    var bt = root.querySelector("#btnTrial");
+    if (bt) bt.addEventListener("click", function () {
+      if (busy) return;
+      busy = true; msg = null; render();
+      A.startTrial().then(function (r) {
+        var s = r && r.status;
+        if (s === "started") say("ok", "C'est ouvert. Profite de tes 7 jours.", "It's open. Enjoy your 7 days.");
+        else if (s === "already_used") say("err", "Tu as déjà utilisé ton essai gratuit.", "You've already used your free trial.");
+        boot();
+      }).catch(function (err) {
+        busy = false; say("err", humanError(err), humanError(err)); render();
+      });
+    });
+
     var fp = root.querySelector("#frmProfile");
     if (fp) fp.addEventListener("submit", function (ev) {
       ev.preventDefault();
@@ -671,7 +734,7 @@
 
     var out = root.querySelector("#btnOut");
     if (out) out.addEventListener("click", function () {
-      A.signOut(); state = { access: null, profile: null }; tab = "login"; msg = null;
+      A.signOut(); state = { access: null, profile: null, trial: null }; tab = "login"; msg = null;
       say("ok", "Tu es déconnectée.", "You're signed out.");
       render();
     });
@@ -681,8 +744,8 @@
   function boot() {
     busy = false;
     if (!A.isLoggedIn()) { render(); return; }
-    Promise.all([A.hasAccess(), A.getProfile().catch(function () { return null; })])
-      .then(function (r) { state.access = r[0]; state.profile = r[1]; render(); })
+    Promise.all([A.hasAccess(), A.getProfile().catch(function () { return null; }), A.trialStatus()])
+      .then(function (r) { state.access = r[0]; state.profile = r[1]; state.trial = r[2]; render(); })
       .catch(function () { render(); });
   }
 

@@ -1880,6 +1880,11 @@ textarea.fi{min-height:120px;resize:vertical;font-family:inherit}
         <li data-i18n="pw_i4">Moi qui réponds directement</li>
       </ul>
     </div>
+    <p id="pw-price" style="font-size:15px;line-height:1.6;margin:0 0 18px"></p>
+    <div id="pw-trial" style="display:none;margin-bottom:18px">
+      <button id="pw-trial-btn" type="button" style="padding:14px 26px;border-radius:999px;background:#C9934A;color:#fff;border:0;font:inherit;font-weight:600;cursor:pointer"></button>
+      <p id="pw-trial-note" style="font-size:13px;line-height:1.6;opacity:.85;margin:12px 0 0"></p>
+    </div>
     <a id="pw-cta" href="#" target="_blank" rel="noopener"
        style="display:inline-block;padding:14px 26px;border-radius:999px;background:#1f4a3f;color:#fff;
               text-decoration:none;font-weight:600" data-i18n="pw_cta">Rejoindre Le Cercle →</a>
@@ -7618,6 +7623,47 @@ async function updateStudioLink(){
   a.href = 'https://schicgirl.me/studio-premium.html';
 }
 
+/* Essai de 7 jours : visible seulement avec ?essai=1 tant qu'il n'est pas
+   ouvert a toutes (meme reglage dans mon-compte.html). */
+const ESSAI_OUVERT = false;
+async function setupTrial(){
+  const fr = LANG === 'fr';
+  const price = document.getElementById('pw-price');
+  if(price) price.textContent = fr
+    ? '12 € par mois (environ 8 000 FCFA). Tu arrêtes quand tu veux.'
+    : '$13 a month. Cancel anytime.';
+  if(!ESSAI_OUVERT && !/[?&]essai=1/.test(location.search)) return;
+  const box = document.getElementById('pw-trial'), btn = document.getElementById('pw-trial-btn'), note = document.getElementById('pw-trial-note');
+  try {
+    const { data, error } = await window.sb.rpc('trial_status');
+    if(error || !data) return;
+    if(data.used){
+      box.style.display = ''; btn.style.display = 'none';
+      note.textContent = fr
+        ? 'Ton essai gratuit a déjà été utilisé, et rien n\'a été prélevé pour lui.'
+        : 'Your free trial has already been used, and nothing was charged for it.';
+      return;
+    }
+    if(price) price.textContent = '';
+    btn.textContent = fr ? 'Essayer 7 jours gratuits' : 'Try 7 days free';
+    note.textContent = fr
+      ? '7 jours gratuits, sans carte. Ensuite : 12 € par mois (environ 8 000 FCFA) si tu veux continuer. Rien n\'est prélevé tout seul.'
+      : '7 free days, no card. After that: $13 a month if you want to continue. Nothing is charged automatically.';
+    box.style.display = '';
+    btn.onclick = async () => {
+      btn.disabled = true;
+      try {
+        const { error } = await window.sb.rpc('start_trial');
+        if(error) throw error;
+        location.reload();
+      } catch(e){
+        btn.disabled = false;
+        note.textContent = fr ? 'Ça n\'a pas marché. Recharge la page et réessaie.' : 'That did not work. Reload the page and try again.';
+      }
+    };
+  } catch(e){}
+}
+
 function showPaywall(){
   const ap = document.getElementById('ap'), fp = document.getElementById('fp'), pw = document.getElementById('pw');
   if(ap) ap.classList.remove('on');
@@ -7625,6 +7671,7 @@ function showPaywall(){
   if(pw) pw.classList.add('on');
   const cta = document.getElementById('pw-cta');
   if(cta) cta.href = forumSubscribeUrl();
+  setupTrial();
   // si l'abonnement vient d'expirer, le dire clairement
   try {
     const u = Store.user && Store.user();

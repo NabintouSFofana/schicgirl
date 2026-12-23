@@ -203,6 +203,18 @@
         });
     },
 
+    /* Essai de 7 jours, sans carte, une fois par compte. La base decide :
+       voir supabase/CERCLE - essai de 7 jours sans carte.
+       trialStatus -> { used, until, on_trial } ; startTrial -> { status, until } */
+    trialStatus: function () {
+      if (!API.isLoggedIn()) return Promise.resolve(null);
+      return rpc("trial_status").catch(function () { return null; });
+    },
+    startTrial: function () {
+      if (!API.isLoggedIn()) return Promise.reject(new Error("non connectee"));
+      return rpc("start_trial");
+    },
+
     /* Fiche profil (prenom, nom, type de cheveux, points, fin d'acces) */
     getProfile: function () {
       var id = API.userId();
