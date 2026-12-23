@@ -194,7 +194,7 @@
   var state = { access: null, profile: null, trial: null };
   /* Essai de 7 jours : visible seulement avec ?essai=1 tant qu'il n'est pas
      ouvert a toutes. Pour l'ouvrir : ESSAI_OUVERT = true (ici et dans forum/). */
-  var ESSAI_OUVERT = false;
+  var ESSAI_OUVERT = true;
   var ESSAI = ESSAI_OUVERT || /[?&]essai=1/.test(location.search);
 
   var FR = function () { return SGSite.lang === "fr"; };

@@ -7649,7 +7649,7 @@ function updateStudioLink(){
 
 /* Essai de 7 jours : visible seulement avec ?essai=1 tant qu'il n'est pas
    ouvert a toutes (meme reglage dans mon-compte.html). */
-const ESSAI_OUVERT = false;
+const ESSAI_OUVERT = true;
 async function setupTrial(){
   const fr = LANG === 'fr';
   const price = document.getElementById('pw-price');
