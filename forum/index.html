@@ -7601,7 +7601,7 @@ async function hasForumAccess(){
    (#h=...) évite de se reconnecter en changeant d'appli, jamais envoyé
    à un serveur. ── */
 async function consumeHandoff(){
-  var m = /^#h=([^.]+)\.(.+)$/.exec(location.hash);
+  var m = /^#h=([^.]+\.[^.]+\.[^.]+)\.(.+)$/.exec(location.hash);  // jeton = a.b.c
   if(!m) return false;
   try { history.replaceState(null, '', location.pathname + location.search); } catch(e){}
   try {
@@ -7609,18 +7609,42 @@ async function consumeHandoff(){
     return true;
   } catch(e){ console.warn('[forum] handoff failed:', e); return false; }
 }
-async function updateStudioLink(){
-  var a = document.getElementById('studio-link-btn');
-  if(!a) return;
+/* Le site, le Studio et le forum sont sur la meme adresse : ils se passent la
+   connexion par le navigateur (« sgp_session »), sans jeton dans les liens.
+   Cette session-la fait foi : c'est le compte affiche dans « Mon compte ». */
+function siteSession(){
+  try { const s = JSON.parse(localStorage.getItem('sgp_session')); return s && s.access_token ? s : null; } catch(e){ return null; }
+}
+function jwtSub(t){
+  try { return JSON.parse(atob(String(t).split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))).sub || null; } catch(e){ return null; }
+}
+function shareSession(s){
+  if(!s || !s.access_token) return;
   try {
-    const { data } = await sb.auth.getSession();
-    if(data && data.session){
-      a.href = 'https://schicgirl.me/studio-premium.html#h=' +
-        encodeURIComponent(data.session.access_token) + '.' + encodeURIComponent(data.session.refresh_token);
-      return;
-    }
+    localStorage.setItem('sgp_session', JSON.stringify({ access_token: s.access_token, refresh_token: s.refresh_token,
+      expires_at: s.expires_at ? s.expires_at * 1000 : undefined, user: s.user, email: s.user && s.user.email }));
   } catch(e){}
-  a.href = 'https://schicgirl.me/studio-premium.html';
+}
+async function adoptSiteSession(){
+  if(!window.sb) return;
+  try {
+    const site = siteSession();
+    const { data } = await sb.auth.getSession();
+    const mine = data && data.session;
+    if(site && (!mine || mine.user.id !== jwtSub(site.access_token))){
+      const { error } = await sb.auth.setSession({ access_token: site.access_token, refresh_token: site.refresh_token });
+      if(error && error.status >= 400 && error.status < 500){
+        // connexion perimee : redemander, plutot que d'ouvrir un autre compte
+        localStorage.removeItem('sgp_session');
+        if(mine) await sb.auth.signOut({ scope: 'local' });
+      }
+    } else if(!site && mine) shareSession(mine);
+    sb.auth.onAuthStateChange((ev, s) => { if(ev === 'SIGNED_IN' || ev === 'TOKEN_REFRESHED') shareSession(s); });
+  } catch(e){ console.warn('[forum] session du site:', e); }
+}
+function updateStudioLink(){
+  const a = document.getElementById('studio-link-btn');
+  if(a) a.href = 'https://schicgirl.me/studio-premium.html';
 }
 
 /* Essai de 7 jours : visible seulement avec ?essai=1 tant qu'il n'est pas
@@ -7686,6 +7710,7 @@ function showPaywall(){
   const out = document.getElementById('pw-signout');
   if(out) out.onclick = async (e) => { e.preventDefault();
     try { await window.sb.auth.signOut(); } catch(err){}
+    try { localStorage.removeItem('sgp_session'); } catch(err){}
     location.reload(); };
 }
 
@@ -7742,7 +7767,7 @@ async function init(){
     applyLang();
     setupAuth();
     setupRouter();
-    await consumeHandoff();
+    if(!(await consumeHandoff())) await adoptSiteSession();
     // Check Supabase session — if logged in, hydrate and show app
     if(window.Backend){
       try {
@@ -7979,6 +8004,8 @@ const Backend = {
 
   async signOut(){
     await sb.auth.signOut();
+    // meme compte pour le site et le Studio : on sort partout
+    try { localStorage.removeItem('sgp_session'); } catch(e){}
   },
 
   // ─── HYDRATE: load everything needed for the logged-in user into Store ──

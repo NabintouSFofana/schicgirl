@@ -26,7 +26,14 @@
   function normEmail(e) {
     return String(e || "").trim().toLowerCase();
   }
+  var ACC = window.SGStudioAccount;
+  /* « user » et « expires_at » servent aussi a la page Mon compte, qui
+     partage cette session. */
   function saveSession(s) {
+    var c = ACC.claims(s.access_token);
+    if (!s.user) s.user = { id: c.sub, email: c.email || s.email };
+    if (!s.email) s.email = c.email || "";
+    if (c.exp) s.expires_at = c.exp * 1000;
     session = s;
     try {
       localStorage.setItem(SESSION_KEY, JSON.stringify(s));
@@ -45,7 +52,8 @@
      passé dans le fragment d'URL (#h=...) évite d'avoir à se reconnecter
      en changeant d'appli — jamais envoyé à un serveur. ── */
   (function consumeHandoff() {
-    var m = /^#h=([^.]+)\.(.+)$/.exec(location.hash);
+    /* un jeton contient lui-meme deux points : a.b.c, puis .renouvellement */
+    var m = /^#h=([^.]+\.[^.]+\.[^.]+)\.(.+)$/.exec(location.hash);
     if (!m) return;
     try {
       history.replaceState(null, "", location.pathname + location.search);
@@ -55,10 +63,7 @@
   function updateForumLink() {
     var a = document.querySelector(".sgp-forum-link");
     if (!a) return;
-    a.href =
-      session && session.access_token
-        ? "https://schicgirl.me/forum/#h=" + encodeURIComponent(session.access_token) + "." + encodeURIComponent(session.refresh_token)
-        : "https://schicgirl.me/forum/";
+    a.href = "https://schicgirl.me/forum/";
   }
 
   /* ── appels bruts à l'API Auth de Supabase (pas besoin du SDK complet) ── */
@@ -83,21 +88,111 @@
 
   /* ── appel RPC authentifié : apikey = clé publique, Authorization = le vrai
      jeton de LA PERSONNE connectée (auth.uid() en depend côté base) ── */
-  function rpc(name, args) {
+  /* Le jeton ne vit qu'une heure : on le renouvelle au lieu de deconnecter
+     une abonnee qui revient. */
+  var refreshing = null;
+  function fresh() {
+    var exp = session && session.access_token && ACC.claims(session.access_token).exp;
+    if (!exp || Date.now() < exp * 1000 - 60000 || !session.refresh_token) return Promise.resolve();
+    if (!refreshing) {
+      var body = JSON.stringify({ refresh_token: session.refresh_token });
+      refreshing = fetch(SB_URL + "/auth/v1/token?grant_type=refresh_token", {
+        method: "POST", headers: { apikey: SB_KEY, "Content-Type": "application/json" }, body: body,
+      }).then(function (r) {
+        return r.json().then(function (j) {
+          if (!r.ok) { var e = new Error("session expiree"); e.auth = r.status < 500; throw e; }
+          saveSession(j);
+          ACC.mirrorForum(session);
+        });
+      }).then(function () { refreshing = null; }, function (e) { refreshing = null; throw e; });
+    }
+    return refreshing;
+  }
+  function api(path, opts) {
     if (!session || !session.access_token) return Promise.reject(new Error("non connectee"));
-    return fetch(SB_URL + "/rest/v1/rpc/" + name, {
-      method: "POST",
-      headers: {
-        apikey: SB_KEY,
-        Authorization: "Bearer " + session.access_token,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify(args || {}),
+    return fresh().then(function () {
+      return fetch(SB_URL + "/rest/v1/" + path, {
+        method: opts.method,
+        headers: {
+          apikey: SB_KEY,
+          Authorization: "Bearer " + session.access_token,
+          "Content-Type": "application/json",
+        },
+        body: opts.body,
+      });
     }).then(function (r) {
+      if (r.status === 401) { var e = new Error("session refusee"); e.auth = true; throw e; }
       if (!r.ok) return r.text().then(function (t) { throw new Error(t.slice(0, 200)); });
       return r.status === 204 ? null : r.json();
     });
   }
+  function rpc(name, args) {
+    return api("rpc/" + name, { method: "POST", body: JSON.stringify(args || {}) });
+  }
+
+  /* Le prenom vient du profil, sauf si elle en a choisi un autre ici.
+     « New Member » est la valeur par defaut d'un compte neuf. */
+  function syncName() {
+    return api("profiles?select=first_name,last_name&id=eq." + encodeURIComponent(session.user.id), { method: "GET" })
+      .then(function (rows) {
+        var p = (rows && rows[0]) || {}, n = (p.first_name || "").trim();
+        if (n === "New" && p.last_name === "Member") n = "";
+        var cur = S.profile.name || "";
+        if (!cur || cur.indexOf("@") >= 0 || cur === S.nameAuto) {
+          if (cur !== n || S.nameAuto !== n) { S.profile.name = n; S.nameAuto = n; sv(); }
+        }
+      }).catch(function () {});
+  }
+
+  /* ── qui est connectee, et comment sortir ── */
+  function showAccount() {
+    var foot = document.querySelector(".sb-foot"), tb = document.getElementById("tb");
+    if (foot && !document.getElementById("sgpAccount")) {
+      var d = document.createElement("div");
+      d.className = "sgp-account"; d.id = "sgpAccount";
+      var who = document.createElement("span"); who.textContent = session.email || (session.user && session.user.email) || "";
+      var out = document.createElement("button"); out.type = "button";
+      out.textContent = "Se déconnecter · Sign out"; out.onclick = logout;
+      d.appendChild(who); d.appendChild(out);
+      foot.insertBefore(d, foot.querySelector(".lang"));
+    }
+    if (tb && !document.getElementById("sgpOutTop")) {
+      var b = document.createElement("button");
+      b.id = "sgpOutTop"; b.type = "button"; b.className = "sgp-out-top";
+      b.textContent = "Déconnexion · Sign out"; b.onclick = logout;
+      tb.appendChild(b);
+    }
+  }
+  function logout() {
+    if (syncTimer) clearTimeout(syncTimer);
+    /* on enregistre sa progression avant de sortir ; si ca echoue, on la
+       laisse ici, rattachee a son compte */
+    rpc("studio_push", { p_state: S }).then(function () { ACC.clearState(); }, function () {})
+      .then(function () {
+        syncDirty = false;
+        ACC.clearForum(); clearSession(); location.reload();
+      });
+  }
+  function openStudio() {
+    pullRemote(function () {
+      syncName().then(function () {
+        hideLock();
+        updateForumLink();
+        showAccount();
+        var hh = (location.hash || "#home").slice(1);
+        go(IDS.indexOf(hh) >= 0 ? hh : "home");
+      });
+    });
+  }
+  /* Elle a change de compte (ou s'est deconnectee) dans un autre onglet. */
+  window.addEventListener("storage", function (e) {
+    if (e.key !== SESSION_KEY) return;
+    var s = null; try { s = JSON.parse(e.newValue); } catch (err) {}
+    var a = session && session.user && session.user.id;
+    var b = s && s.access_token && ACC.claims(s.access_token).sub;
+    if ((a || null) !== (b || null)) location.reload();
+    else if (s) session = s;
+  });
 
   /* ── écran de connexion / création de compte ── */
   function lockHTML() {
@@ -170,6 +265,7 @@
         btn.textContent = was;
         return;
       }
+      ACC.clearForum();          // le forum ne doit pas rester sur l'ancien compte
       saveSession({ access_token: data.access_token, refresh_token: data.refresh_token, email: email });
       afterLogin();
     }).catch(function (e) {
@@ -179,28 +275,30 @@
   }
 
   /* ── une fois connectée : verifier l'abonnement, puis ouvrir ou refuser ── */
+  var MSG_NON = "Ce compte n'a pas (ou plus) d'abonnement actif au Cercle · This account has no active Circle subscription";
+  var MSG_ERR = "Erreur de vérification. Vérifie ta connexion et réessaie · Verification error, try again";
+  function refuse(text, forget) {
+    /* Pas abonnee ou reseau coupe : on ferme le Studio sans la deconnecter du
+       reste du site. Session vraiment morte : on l'oublie. */
+    if (forget) clearSession(); else session = null;
+    showLock();
+    document.getElementById("sgpErr").textContent = text;
+    setLabel();
+  }
+  function setLabel() {
+    document.getElementById("sgpGo").textContent =
+      tab === "login" ? "Entrer · Enter →" : "Créer mon compte · Create my account →";
+  }
   function afterLogin() {
     rpc("has_forum_access").then(function (ok) {
-      if (ok !== true) {
-        clearSession();
-        var err = document.getElementById("sgpErr");
-        if (err) err.textContent =
-          "Ce compte n'a pas (ou plus) d'abonnement actif au Cercle · This account has no active Circle subscription";
-        var btn = document.getElementById("sgpGo");
-        if (btn) btn.textContent = tab === "login" ? "Entrer · Enter →" : "Créer mon compte · Create my account →";
-        return;
-      }
-      pullRemote(function () {
-        hideLock();
-        updateForumLink();
-        var hh = (location.hash || "#home").slice(1);
-        go(IDS.indexOf(hh) >= 0 ? hh : "home");
-      });
+      if (ok !== true) return refuse(MSG_NON);
+      /* donnees locales d'un autre compte : studio-account.js les range au
+         rechargement, avant que le Studio ne les lise */
+      if (ACC.owner() !== session.user.id) { location.reload(); return; }
+      openStudio();
     }).catch(function (e) {
-      clearSession();
-      var err = document.getElementById("sgpErr");
-      if (err) err.textContent = "Erreur de vérification — réessaie · Verification error — try again";
       console.warn("[SGP] has_forum_access:", e);
+      refuse(MSG_ERR, e && e.auth);
     });
   }
 
@@ -270,28 +368,12 @@
 
   /* ── démarrage : session existante -> verifier qu'elle est toujours valide ── */
   if (session && session.access_token) {
+    if (!session.user) saveSession(session);
     rpc("has_forum_access")
-      .then(function (ok) {
-        if (ok !== true) {
-          clearSession();
-          showLock();
-          return;
-        }
-        pullRemote(function () {
-          updateForumLink();
-          var hh = (location.hash || "#home").slice(1);
-          go(IDS.indexOf(hh) >= 0 ? hh : "home");
-        });
-      })
-      .catch(function () {
-        clearSession();
-        showLock();
-      });
+      .then(function (ok) { if (ok !== true) refuse(MSG_NON); else openStudio(); })
+      .catch(function (e) { refuse(e && e.auth ? "" : MSG_ERR, e && e.auth); });
   } else {
     showLock();
   }
-  window.sgpLogout = function () {
-    clearSession();
-    location.reload();
-  };
+  window.sgpLogout = logout;
 })();

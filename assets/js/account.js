@@ -46,6 +46,26 @@
     } catch (e) {}
   }
 
+  /* Le forum garde sa propre copie de la session. En changeant de compte ou
+     en sortant ici, on l'efface : sinon il resterait sur l'ancien compte. */
+  function forgetForum() {
+    try { localStorage.removeItem("sb-ouwzbqmmtbxqtffghncg-auth-token"); } catch (e) {}
+  }
+
+  /* Jeton renouvele ici : la copie du forum recoit le neuf, sinon il
+     presenterait l'ancien et tout le monde serait deconnecte. */
+  function mirrorForum(s) {
+    var K = "sb-ouwzbqmmtbxqtffghncg-auth-token";
+    try {
+      var f = JSON.parse(localStorage.getItem(K));
+      if (!f || !f.user || !s.user || f.user.id !== s.user.id) return;
+      f.access_token = s.access_token; f.refresh_token = s.refresh_token;
+      f.expires_in = s.expires_in;
+      f.expires_at = Math.floor(s.expires_at / 1000);
+      localStorage.setItem(K, JSON.stringify(f));
+    } catch (e) {}
+  }
+
   var normEmail = function (e) { return String(e || "").trim().toLowerCase(); };
 
   /* ── API Auth de Supabase ─────────────────────────────────── */
@@ -78,7 +98,7 @@
     if (!session || !session.refresh_token) return Promise.reject(new Error("pas de jeton"));
     refreshing = authCall("token?grant_type=refresh_token",
                           { refresh_token: session.refresh_token })
-      .then(function (s) { save(s); refreshing = null; return s; })
+      .then(function (s) { save(s); mirrorForum(s); refreshing = null; return s; })
       .catch(function (err) { refreshing = null; save(null); throw err; });
     return refreshing;
   }
@@ -159,7 +179,7 @@
     signIn: function (email, password) {
       return authCall("token?grant_type=password",
         { email: normEmail(email), password: password }
-      ).then(function (s) { save(s); return s; });
+      ).then(function (s) { forgetForum(); save(s); return s; });
     },
 
     signUp: function (email, password) {
@@ -167,7 +187,7 @@
         .then(function (s) {
           /* Supabase renvoie une session directement si la confirmation
              par email est desactivee ; sinon il faut se connecter apres. */
-          if (s && s.access_token) save(s);
+          if (s && s.access_token) { forgetForum(); save(s); }
           return s;
         });
     },
@@ -182,6 +202,7 @@
     },
 
     signOut: function () {
+      forgetForum();
       save(null);
     },
 
@@ -281,14 +302,10 @@
       });
     },
 
-    /* Passerelle vers le forum :le forum est sur un autre sous-domaine et
-       ne partage donc pas le localStorage. On lui passe la session dans le
-       fragment (#), qui n'est jamais envoye au serveur ni journalise. */
+    /* Le forum est sur la meme adresse : il lit la session partagee
+       (adoptSiteSession dans forum/index.html). Pas de jeton dans le lien. */
     forumUrl: function () {
-      if (!API.isLoggedIn()) return "https://schicgirl.me/forum/";
-      return "https://schicgirl.me/forum/#h="
-        + encodeURIComponent(session.access_token) + "."
-        + encodeURIComponent(session.refresh_token);
+      return "https://schicgirl.me/forum/";
     },
 
     studioUrl: function () { return "https://schicgirl.me/studio-premium.html"; }
