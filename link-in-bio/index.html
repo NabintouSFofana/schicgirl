@@ -236,7 +236,6 @@ a{color:inherit;text-decoration:none}
        feature: true       : bouton dore (seul le PREMIER bouton dore
                              visible l'est vraiment)
        jusqua: "AAAA-MM-JJ": le bouton disparait tout seul apres ce jour
-       panel: "pay"        : ouvre le panneau "Comment payer"
      ═══════════════════════════════════════════════════════════ */
   var LINKS = [
     /* Le Defi 30 Jours : en tete pendant le defi, puis il disparait
@@ -259,19 +258,12 @@ a{color:inherit;text-decoration:none}
       note_en:"Read it with your daughter, or she reads it alone from age 8. Eight pages, FR and EN.",
       url:"https://schicgirl.me/bd/" },
 
-    /* Les boutiques, par region : Gumroad pour les Etats-Unis, le Canada
-       et la France ; Selar pour l'Afrique (mobile money). */
-    { label_fr:"🛍️ Boutique — États-Unis, Canada, France",
-      label_en:"🛍️ Shop — USA, Canada, France",
-      note_fr:"Mes guides en téléchargement, paiement par carte (Gumroad).",
-      note_en:"My guides as instant downloads, pay by card (Gumroad).",
+    /* La boutique : Gumroad, paiement par carte. */
+    { label_fr:"🛍️ La boutique — mes guides",
+      label_en:"🛍️ The shop — my guides",
+      note_fr:"En téléchargement, en français et en anglais. Paiement par carte.",
+      note_en:"Digital downloads, in French and English. Pay by card.",
       url:"https://schicgirl.gumroad.com" },
-
-    { label_fr:"🌍 Boutique — Afrique",
-      label_en:"🌍 Shop — Africa",
-      note_fr:"Mobile money, Wave ou carte, en FCFA ou dans ta devise (Selar).",
-      note_en:"Mobile money, Wave or card, in CFA or your own currency (Selar).",
-      url:"https://selar.com/m/schicgirl" },
 
     { label_fr:"Produits Amazon",  label_en:"Amazon Products",
       url:"https://www.amazon.com/shop/schicgirl" },
@@ -297,59 +289,8 @@ a{color:inherit;text-decoration:none}
       url:"https://wa.me/14309641933" },
 
     { label_fr:"✉️ M'écrire par e-mail", label_en:"✉️ Email me",
-      url:"mailto:contacte.schicgirl@gmail.com" },
-
-    { label_fr:"Comment payer en Afrique (Selar)", label_en:"How to pay in Africa (Selar)", panel:"pay" }
+      url:"mailto:contacte.schicgirl@gmail.com" }
   ];
-
-  /* ═══════════════════════════════════════════════════════════
-     LE PANNEAU "COMMENT PAYER"
-     Remplace les deux images par tes vraies captures d'ecran de
-     Selar (voir README.md, section "Captures d'ecran").
-     ═══════════════════════════════════════════════════════════ */
-  var PAY = {
-    fr:{
-      title:"Payer sur Selar, en Afrique",
-      sub:"En Afrique, mes ventes passent par Selar. Tu peux payer dans ta propre devise — carte bancaire, mobile money ou Wave selon ton pays. Aux États-Unis, au Canada et en France, passe par la boutique Gumroad : le paiement se fait par carte.",
-      steps:[
-        "Clique sur le lien du produit ou de l'abonnement. Tu arrives sur la page Selar.",
-        "En haut de la page, ouvre le <b>sélecteur de devise</b> et choisis la tienne (EUR, USD, XOF/FCFA, NGN, GHS…). Le prix se convertit tout seul.",
-        "Clique sur <b>Buy Now / Acheter</b>, puis renseigne ton <b>nom</b> et ton <b>email</b> — c'est à cette adresse que tout sera envoyé, vérifie-la bien.",
-        "Choisis ton <b>moyen de paiement</b> : carte bancaire, mobile money (Orange, MTN, Moov, Wave…) ou transfert, selon ce que Selar propose dans ton pays.",
-        "Valide. Tu reçois <b>immédiatement</b> un email de Selar avec ton produit à télécharger, ou ton accès si c'est un abonnement."
-      ],
-      figs:[
-        { src:"assets/how-to-pay-currency-fr.png",
-          cap:"① Le sélecteur de devise (XOF, EUR, USD…) en haut de la page Selar. ② Ton panier, déjà converti dans ta devise." },
-        { src:"assets/how-to-pay-checkout-fr.png",
-          cap:"Le choix du moyen de paiement : mobile money (Orange, MTN, Moov, Wave, Airtel…) ou carte." }
-      ],
-      note:"⚠️ Tu ne reçois rien ? Regarde d'abord dans tes <b>spams</b> et dans l'onglet <b>Promotions</b> de Gmail. Si ce n'est toujours pas là, écris-moi : je te renvoie tout à la main.",
-      help:"Un souci ? Écris-moi →"
-    },
-    en:{
-      title:"Paying on Selar, in Africa",
-      sub:"In Africa, I sell through Selar. You can pay in your own currency — bank card, mobile money or Wave depending on your country. In the USA, Canada and France, use the Gumroad shop: you pay by card.",
-      steps:[
-        "Click the product or subscription link. It takes you to the Selar page.",
-        "At the top of the page, open the <b>currency selector</b> and pick yours (EUR, USD, XOF/CFA, NGN, GHS…). The price converts automatically.",
-        "Click <b>Buy Now</b>, then enter your <b>name</b> and <b>email</b> — everything is sent to that address, so double-check it.",
-        "Pick your <b>payment method</b>: bank card, mobile money (Orange, MTN, Moov, Wave…) or transfer, depending on what Selar offers in your country.",
-        "Confirm. Selar emails you <b>right away</b> with your download, or with your access if it's a subscription."
-      ],
-      /* Memes captures qu'en francais : l'interface Selar est identique,
-         seule la langue de l'interface change. A remplacer le jour ou tu
-         auras des captures en anglais. */
-      figs:[
-        { src:"assets/how-to-pay-currency-fr.png",
-          cap:"① The currency selector (XOF, EUR, USD…) at the top of the Selar page. ② Your cart, already converted." },
-        { src:"assets/how-to-pay-checkout-fr.png",
-          cap:"Choosing your payment method: mobile money (Orange, MTN, Moov, Wave, Airtel…) or card." }
-      ],
-      note:"⚠️ Nothing arrived? Check your <b>spam</b> folder and Gmail's <b>Promotions</b> tab first. Still nothing — email me and I'll resend it by hand.",
-      help:"Something went wrong? Email me →"
-    }
-  };
 
   /* Les memes formulations que la page d'accueil de schicgirl.me. */
   var UI = {
@@ -359,11 +300,8 @@ a{color:inherit;text-decoration:none}
          title:"Schicgirl — All my links", nav:"Links" }
   };
 
-  var MAIL = "mailto:contacte.schicgirl@gmail.com";
-
   var $ = function(s){ return document.querySelector(s); };
   var lang = "fr";
-  var payOpen = false;
 
   /* Les liens externes s'ouvrent dans un nouvel onglet ; mailto: dans
      le client mail (pas de nouvel onglet vide). */
@@ -371,30 +309,6 @@ a{color:inherit;text-decoration:none}
 
   function esc(s){
     return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
-  }
-
-  function payHTML(){
-    var p = PAY[lang];
-    var h = '<div class="pay-panel" id="pay-panel" role="region" aria-label="'+esc(p.title)+'">';
-    h += '<h2>'+esc(p.title)+'</h2>';
-    h += '<p class="sub">'+esc(p.sub)+'</p>';
-    h += '<ol class="steps">';
-    for (var i=0;i<p.steps.length;i++){ h += '<li>'+p.steps[i]+'</li>'; }
-    h += '</ol>';
-    for (var j=0;j<p.figs.length;j++){
-      /* Si une capture manque, la figure disparait au lieu d'afficher
-         une image cassee. */
-      h += '<figure class="pay-fig">'
-         +   '<img src="'+esc(p.figs[j].src)+'" alt="'+esc(p.figs[j].cap)+'"'
-         +     ' loading="lazy" decoding="async"'
-         +     ' onerror="this.closest(\'figure\').style.display=\'none\'">'
-         +   '<figcaption>'+esc(p.figs[j].cap)+'</figcaption>'
-         + '</figure>';
-    }
-    h += '<p class="pay-note">'+p.note+'</p>';
-    h += '<a class="pay-help" href="'+MAIL+'">'+esc(p.help)+'</a>';
-    h += '</div>';
-    return h;
   }
 
   function render(){
@@ -419,29 +333,12 @@ a{color:inherit;text-decoration:none}
                 + (note ? '<small>'+esc(note)+'</small>' : '')
                 + '</span>';
 
-      if (L.panel === "pay"){
-        html += '<button type="button" class="'+cls+' pay-btn" id="pay-btn"'
-              + ' aria-expanded="'+(payOpen?"true":"false")+'" aria-controls="pay-panel">'
-              + texte + '<span class="arrow" aria-hidden="true">›</span></button>'
-              + payHTML();
-      } else {
-        var url = L.url || (lang === "fr" ? L.url_fr : L.url_en);
-        var tgt = isExternal(url) ? ' target="_blank" rel="noopener"' : '';
-        html += '<a class="'+cls+'" href="'+esc(url)+'"'+tgt+'>'
-              + texte + '<span class="arrow" aria-hidden="true">›</span></a>';
-      }
+      var url = L.url || (lang === "fr" ? L.url_fr : L.url_en);
+      var tgt = isExternal(url) ? ' target="_blank" rel="noopener"' : '';
+      html += '<a class="'+cls+'" href="'+esc(url)+'"'+tgt+'>'
+            + texte + '<span class="arrow" aria-hidden="true">›</span></a>';
     }
     $("#links").innerHTML = html;
-
-    if (payOpen) $("#pay-panel").classList.add("open");
-
-    $("#pay-btn").addEventListener("click", function(){
-      payOpen = !payOpen;
-      this.setAttribute("aria-expanded", payOpen ? "true" : "false");
-      var panel = $("#pay-panel");
-      panel.classList.toggle("open", payOpen);
-      if (payOpen) panel.scrollIntoView({ behavior:"smooth", block:"nearest" });
-    });
   }
 
   function setLang(next){
