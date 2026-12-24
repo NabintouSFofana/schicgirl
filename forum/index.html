@@ -1825,6 +1825,13 @@ textarea.fi{min-height:120px;resize:vertical;font-family:inherit}
           <div id="acc-pending" style="margin-top:10px;font-size:12px;color:var(--brown-mid)"></div>
         </div>
 
+        <div class="admin-pending" id="admin-access-list">
+          <h3 style="font-family:'Cormorant Garamond',serif;font-size:20px;color:var(--brown);margin-bottom:6px;font-weight:600">📋 <span id="acl-title">Vérifier un accès</span></h3>
+          <p id="acl-help" style="font-size:13px;color:var(--brown-mid);line-height:1.6;margin-bottom:12px"></p>
+          <input class="fi" type="search" id="acl-q" autocomplete="off" />
+          <div id="acl-list" aria-live="polite" style="margin-top:14px"></div>
+        </div>
+
         <div class="admin-pending">
           <h3 data-i18n="admin_members" style="font-family:'Cormorant Garamond',serif;font-size:20px;color:var(--brown);margin-bottom:14px;font-weight:600">👥 Members</h3>
           <div id="admin-members-list"></div>
@@ -6785,8 +6792,8 @@ function accessPanelInit(){
   const fr = LANG === 'fr';
   $('#acc-title').textContent = fr ? 'Ouvrir un accès' : 'Open access';
   $('#acc-help').textContent = fr
-    ? 'Tape l\'email de la cliente (celui de son paiement Selar), choisis les jours (35 pour un premier paiement, 31 pour un renouvellement), puis clique. Si elle n\'a pas encore de compte, l\'accès s\'ouvrira tout seul quand elle le créera.'
-    : 'Type the customer\'s email (the one from her Selar payment), pick the days (35 for a first payment, 31 for a renewal), then click. If she has no account yet, access opens by itself when she creates it.';
+    ? 'Tape l\'email de la cliente (celui de son paiement Selar), choisis les jours (35 pour un premier paiement, 31 pour un renouvellement), puis clique. Si elle n\'a pas encore de compte, l\'accès s\'ouvrira tout seul quand elle le créera. Cliquer ouvre vraiment l\'accès. Pour vérifier un email, utilise la liste juste en dessous.'
+    : 'Type the customer\'s email (the one from her Selar payment), pick the days (35 for a first payment, 31 for a renewal), then click. If she has no account yet, access opens by itself when she creates it. Clicking really opens the access. To check an email, use the list just below.';
   $('#acc-email').placeholder = fr ? 'email@exemple.com' : 'email@example.com';
   $('#acc-btn').textContent = fr ? 'Ouvrir l\'accès' : 'Open access';
   // 35 et 31 : un mois peut faire 31 jours, une abonnee a jour ne doit pas etre coupee
@@ -6796,6 +6803,7 @@ function accessPanelInit(){
   Array.from($('#acc-days').options).forEach(o => { o.textContent = joursTxt[o.value] || o.value; });
   $('#acc-btn').onclick = openAccessFromAdmin;
   loadPendingAccess();
+  accessListInit();
 }
 async function loadPendingAccess(){
   const box = $('#acc-pending'); if(!box) return;
@@ -6806,6 +6814,56 @@ async function loadPendingAccess(){
     box.textContent = (fr ? 'En attente de création de compte : ' : 'Waiting for the account to be created: ')
       + data.map(x => x.email + ' (' + String(x.until).slice(0,10) + ')').join(', ');
   } catch(e){ box.textContent = ''; }
+}
+/* ═══ ADMIN : la liste des accès, en lecture seule ═══
+   Vient de la fonction Supabase admin_list_access, qui refuse tout compte non
+   admin. Les emails restent en mémoire : jamais dans Store ni localStorage. */
+let accessRows = null;
+function accessListInit(){
+  const fr = LANG === 'fr';
+  $('#acl-title').textContent = fr ? 'Vérifier un accès' : 'Check an access';
+  $('#acl-help').textContent = fr
+    ? 'Cette liste montre seulement. Elle ne change rien.'
+    : 'This list only shows. It changes nothing.';
+  $('#acl-q').placeholder = fr ? 'Chercher un email ou un prénom' : 'Search an email or a first name';
+  $('#acl-q').setAttribute('aria-label', $('#acl-q').placeholder);
+  $('#acl-q').oninput = renderAccessList;
+  if(accessRows) renderAccessList();
+  loadAccessList();
+}
+async function loadAccessList(){
+  const box = $('#acl-list'); if(!box) return;
+  if(!isAdmin()){ accessRows = null; box.textContent = ''; return; }
+  const fr = LANG === 'fr';
+  if(!accessRows) box.textContent = fr ? 'Chargement…' : 'Loading…';
+  try {
+    const { data, error } = await window.sb.rpc('admin_list_access');
+    if(error) throw error;
+    accessRows = data || [];
+    renderAccessList();
+  } catch(e){
+    accessRows = null;
+    const m = (e && e.message) || '';
+    const missing = (e && e.code === 'PGRST202') || /Could not find the function/i.test(m);
+    box.textContent = missing
+      ? (fr ? 'Il manque l\'étape Supabase (le SQL 21 n\'a pas encore été lancé).' : 'The Supabase step is missing (SQL 21 has not been run yet).')
+      : (fr ? 'La liste ne s\'est pas chargée. Recharge la page.' : 'The list did not load. Reload the page.');
+  }
+}
+function renderAccessList(){
+  const box = $('#acl-list'); if(!box || !accessRows) return;
+  const fr = LANG === 'fr';
+  const flat = v => String(v || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  const q = flat($('#acl-q').value).trim();
+  const rows = accessRows.filter(r => !q || flat(r.email).includes(q) || flat(r.first_name).includes(q));
+  const day = d => new Date(String(d).slice(0,10) + 'T12:00:00').toLocaleDateString(fr ? 'fr-FR' : 'en-US', {day:'numeric', month:'long', year:'numeric'});
+  const part = (title, list, open) => `<h4 style="font-size:14px;color:var(--brown);margin:16px 0 8px">${esc(title)} (${list.length})</h4>`
+    + (list.length ? list.map(r => `<div class="thread" style="cursor:default"><div style="flex:1;min-width:0">
+        <div class="thread-title" style="overflow-wrap:anywhere">${esc(r.email)}</div>
+        <div class="thread-meta" style="flex-wrap:wrap"><span>${esc(r.first_name || '')}</span><span>· ${esc(r.kind === 'essai' ? (fr ? 'Essai' : 'Trial') : (fr ? 'Payant' : 'Paid'))}</span><span>· ${esc(open ? (fr ? 'jusqu\'au ' : 'until ') : (fr ? 'fini le ' : 'ended '))}${esc(day(r.until))}</span></div>
+      </div></div>`).join('') : `<div style="font-size:13px;color:var(--muted)">${esc(fr ? 'Personne ici.' : 'Nobody here.')}</div>`);
+  box.innerHTML = part(fr ? '🟢 En cours' : '🟢 Active', rows.filter(r => r.is_open), true)
+    + part(fr ? '⚪ Terminés' : '⚪ Ended', rows.filter(r => !r.is_open), false);
 }
 async function openAccessFromAdmin(){
   if(!isAdmin()) return;
@@ -6835,6 +6893,7 @@ async function openAccessFromAdmin(){
     }
     $('#acc-email').value = '';
     loadPendingAccess();
+    loadAccessList();
   } catch(e){
     show((fr ? 'Ça n\'a pas marché : ' : 'It did not work: ') + (e && e.message || ''), false);
   } finally { btn.disabled = false; }
