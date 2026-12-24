@@ -2,7 +2,7 @@
    CONFIG
 ──────────────────────────────────────────────── */
       const CONFIG = {
-        guideLink: "https://selar.com/hydratee",
+        guideLink: "https://schicgirl.gumroad.com/l/hydrated",
         routineLink: "https://schicgirl.me/consultation.html",
         adminStorageKey: "schicgirl_hydration_leads",
       };

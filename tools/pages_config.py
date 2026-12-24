@@ -10,8 +10,8 @@ def _ebook(img_fr, img_en, url_fr, url_en, pf, pe, cfa, cta_fr, cta_en, af, ae, 
 
 PAGES = [
   {"src": "pellicules.html", "slug_fr": "pellicules", "slug_en": "dandruff",
-   "ebook": _ebook("assets/pellicules.webp", "assets/dandruff.webp", "https://selar.com/pellicules", "https://selar.com/dandruff",
-                   "8€", "$9", "≈ 5 000 FCFA", "Retrouver un cuir chevelu sain →", "Get a healthy scalp →", "8.00", "9.00", "pellicules"),
+   "ebook": _ebook("assets/pellicules.webp", "assets/dandruff.webp", "https://schicgirl.gumroad.com/l/goodbye-dandruff", "https://schicgirl.gumroad.com/l/goodbye-dandruff",
+                   "9 $", "$9", "≈ 5 500 FCFA", "Retrouver un cuir chevelu sain →", "Get a healthy scalp →", "8.00", "9.00", "pellicules"),
    "name_fr": "Adieu Pellicules", "name_en": "Goodbye Dandruff", "cat_fr": "Ebooks", "cat_en": "Ebooks",
    "title_fr": "Adieu Pellicules — Guide Cuir Chevelu Cheveux Crépus Type 4 | Schicgirl",
    "title_en": "Goodbye Dandruff — Type 4 Coily Hair Scalp Guide | Schicgirl",
@@ -19,8 +19,8 @@ PAGES = [
    "desc_en": "Understand and clear dandruff on Type 4 coily hair: the 6 types, diagnosis, routines, active ingredients, DIY recipes and a 30-day challenge."},
 
   {"src": "hydratee.html", "slug_fr": "hydratation-cheveux-crepus", "slug_en": "hydrate-type-4-hair",
-   "ebook": _ebook("assets/hydratee.webp", "assets/hydrated.webp", "https://selar.com/hydratee", "https://selar.com/hydrated",
-                   "17€", "$18", "≈ 11 000 FCFA", "Obtenir Hydratée →", "Get Hydrated →", "17.00", "18.00", "hydratee"),
+   "ebook": _ebook("assets/hydratee.webp", "assets/hydrated.webp", "https://schicgirl.gumroad.com/l/hydrated", "https://schicgirl.gumroad.com/l/hydrated",
+                   "19 $", "$19", "≈ 11 500 FCFA", "Obtenir Hydratée →", "Get Hydrated →", "17.00", "18.00", "hydratee"),
    "name_fr": "Hydratée", "name_en": "Hydrated", "cat_fr": "Ebooks", "cat_en": "Ebooks",
    "title_fr": "Hydratée — Guide Hydratation Cheveux Crépus Type 4 (4A 4B 4C) | Schicgirl",
    "title_en": "Hydrated — The Type 4 Coily Hair Moisture Guide (4A 4B 4C) | Schicgirl",
@@ -30,8 +30,8 @@ PAGES = [
   # (coiffures.html : produit retire, la page est une redirection — sept. 2026)
   # (stop-cheveux-secs.html : produit retire, la page est une redirection — sept. 2026)
   {"src": "transition.html", "slug_fr": "transition-capillaire", "slug_en": "hair-transition",
-   "ebook": _ebook("assets/transition-fr.webp", "assets/transition-en.webp", "https://selar.com/transition-fr", "https://selar.com/transition-en",
-                   "7€", "$7", "≈ 4 500 FCFA", "Réussir ma transition →", "Nail my transition →", "7.00", "7.00", "transition"),
+   "ebook": _ebook("assets/transition-fr.webp", "assets/transition-en.webp", "https://schicgirl.gumroad.com/l/transitioning", "https://schicgirl.gumroad.com/l/transitioning",
+                   "8 $", "$8", "≈ 5 000 FCFA", "Réussir ma transition →", "Nail my transition →", "7.00", "7.00", "transition"),
    "name_fr": "Cheveux en Transition", "name_en": "Hair in Transition", "cat_fr": "Ebooks", "cat_en": "Ebooks",
    "title_fr": "Transition Capillaire — Du Défrisé au Naturel Sans Casse | Schicgirl",
    "title_en": "Hair Transition — From Relaxed to Natural Without Breakage | Schicgirl",
@@ -40,8 +40,8 @@ PAGES = [
 
   # (planner.html : produit retire, la page est une redirection — sept. 2026)
   {"src": "why-nothing-works.html", "slug_fr": "pourquoi-rien-ne-fonctionne", "slug_en": "why-nothing-works",
-   "ebook": _ebook("assets/why-nothing-works-fr.webp", "assets/why-nothing-works-en.webp", "https://selar.com/Pourquoi_Rien_Ne_Fonctionne", "https://selar.com/Why_Nothing_Works",
-                   "12€", "$13", "≈ 8 000 FCFA", "Obtenir le guide →", "Get the guide →", "12.00", "13.00", "why-nothing-works"),
+   "ebook": _ebook("assets/why-nothing-works-fr.webp", "assets/why-nothing-works-en.webp", "https://schicgirl.gumroad.com/l/why-nothing-is-working", "https://schicgirl.gumroad.com/l/why-nothing-is-working",
+                   "13 $", "$13", "≈ 8 000 FCFA", "Obtenir le guide →", "Get the guide →", "12.00", "13.00", "why-nothing-works"),
    "name_fr": "Pourquoi Rien Ne Fonctionne", "name_en": "Why Nothing Works", "cat_fr": "Ebooks", "cat_en": "Ebooks",
    "title_fr": "Pourquoi Rien Ne Fonctionne — Le Système Diagnostic Cheveux Crépus Type 4 | Schicgirl",
    "title_en": "Why Nothing Works — The Diagnosis-First System for Type 4 Coily Hair | Schicgirl",
@@ -49,8 +49,8 @@ PAGES = [
    "desc_en": "Stop buying at random: the diagnosis-first system for Type 4 coily hair (4A 4B 4C). Porosity, density, scalp, 4A/4B/4C playbooks, a 90-day plan."},
 
   {"src": "creer-ma-routine.html", "slug_fr": "creer-ma-routine-capillaire", "slug_en": "build-my-hair-routine",
-   "ebook": _ebook("assets/creer-ma-routine-fr.webp", "assets/creer-ma-routine-en.webp", "https://selar.com/Comment_creer_ma_routine_capillaire", "https://selar.com/How_to_Build_My_Hair_Routine",
-                   "19€", "$20", "≈ 12 500 FCFA", "Créer ma routine →", "Build my routine →", "19.00", "20.00", "creer-ma-routine"),
+   "ebook": _ebook("assets/creer-ma-routine-fr.webp", "assets/creer-ma-routine-en.webp", "https://schicgirl.gumroad.com/l/build-my-routine", "https://schicgirl.gumroad.com/l/build-my-routine",
+                   "21 $", "$21", "≈ 13 000 FCFA", "Créer ma routine →", "Build my routine →", "19.00", "20.00", "creer-ma-routine"),
    "name_fr": "Comment créer ma routine capillaire", "name_en": "How to Build My Hair Routine", "cat_fr": "Ebooks", "cat_en": "Ebooks",
    "title_fr": "Comment Créer Ma Routine Capillaire — Guide Routine Cheveux Crépus Type 4 | Schicgirl",
    "title_en": "How to Build My Hair Routine — The Type 4 Coily Hair Routine Guide | Schicgirl",
@@ -58,8 +58,8 @@ PAGES = [
    "desc_en": "Build, step by step, the Type 4 coily hair routine that works for you: cleanse, moisturize, seal, wash day, weekly rhythm and night routine."},
 
   {"src": "recettes.html", "slug_fr": "recettes-cheveux-crepus", "slug_en": "type-4-hair-recipes",
-   "ebook": _ebook("assets/recettes-fr.webp", "assets/recettes-en.webp", "https://selar.com/recettes-type-4", "https://selar.com/recipes-type-4",
-                   "9€", "$10", "≈ 6 000 FCFA", "Obtenir mes recettes →", "Get my recipes →", "9.00", "10.00", "recettes"),
+   "ebook": _ebook("assets/recettes-fr.webp", "assets/recettes-en.webp", "https://schicgirl.gumroad.com/l/type4-recipes", "https://schicgirl.gumroad.com/l/type4-recipes",
+                   "10 $", "$10", "≈ 6 000 FCFA", "Obtenir mes recettes →", "Get my recipes →", "9.00", "10.00", "recettes"),
    "name_fr": "Mes Recettes Type 4", "name_en": "My Type 4 Recipe Book", "cat_fr": "Ebooks", "cat_en": "Ebooks",
    "title_fr": "Mes Recettes Type 4 — 17 Soins Maison Cheveux Crépus | Schicgirl",
    "title_en": "My Type 4 Recipe Book — 17 Homemade Treatments for Coily Hair | Schicgirl",
@@ -67,13 +67,13 @@ PAGES = [
    "desc_en": "17 homemade recipes for Type 4 coily hair: deep masks, hydrating spritz, pre-poo, rhassoul — exact amounts and porosity adaptations."},
 
   {"src": "natural-hair-planner.html", "slug_fr": "planificateur-cheveux-naturels", "slug_en": "natural-hair-planner",
-   "ebook": _ebook("assets/natural-hair-planner-fr.webp", "assets/natural-hair-planner-en.webp", "https://selar.com/planificateur", "https://selar.com/natural-hair-planner",
-                   "9€", "$10", "≈ 5 900 FCFA", "Obtenir mon carnet →", "Get my planner →", "9.00", "10.00", "natural-hair-planner"),
+   "ebook": _ebook("assets/natural-hair-planner-fr.webp", "assets/natural-hair-planner-en.webp", "https://schicgirl.gumroad.com/l/natural-hair-planner", "https://schicgirl.gumroad.com/l/natural-hair-planner",
+                   "10 $", "$10", "≈ 6 000 FCFA", "Obtenir mon carnet →", "Get my planner →", "9.00", "10.00", "natural-hair-planner"),
    "name_fr": "Planificateur Cheveux Naturels", "name_en": "Natural Hair Planner", "cat_fr": "Ebooks", "cat_en": "Ebooks",
    "title_fr": "Planificateur Cheveux Naturels — Ton Carnet de Suivi Type 4 | Schicgirl",
    "title_en": "Natural Hair Planner — Your Type 4 Tracking Workbook | Schicgirl",
-   "desc_fr": "Le carnet qui suit tout ce que tes cheveux essaient de te dire : objectifs, jour de lavage, hydratation quotidienne, produits, coiffures protectrices, longueur. 7 fiches, à imprimer ou remplir sur tablette.",
-   "desc_en": "The planner that tracks everything your hair is trying to tell you: goals, wash day, daily moisture, products, protective styles, length. 7 sheets — print or fill in on a tablet."},
+   "desc_fr": "Le carnet qui suit tout ce que tes cheveux essaient de te dire : objectifs, jour de lavage, hydratation quotidienne, produits, coiffures protectrices, longueur. 180 pages pour 13 semaines, à imprimer ou à remplir sur tablette.",
+   "desc_en": "The planner that tracks everything your hair is trying to tell you: goals, wash day, daily moisture, products, protective styles, length. 180 pages for 13 weeks — print it or fill it in on a tablet."},
 
   {"src": "le-studio-premium.html", "slug_fr": "le-studio-premium", "slug_en": "premium-studio",
    "ebook": _ebook("assets/studio-premium-fr.webp", "assets/studio-premium-en.webp", "/fr/le-cercle/", "/en/the-circle/",

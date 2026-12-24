@@ -9,7 +9,7 @@
   Les produits viennent de assets/js/catalog.js — source unique.
   N'ajoute jamais un produit ici : ajoute-le au catalogue.
 
-  Le paiement passe par Selar (multi-devises, mobile money) via les
+  Le paiement passe par Gumroad (carte bancaire) via les
   pages de vente. Un site statique ne peut pas encaisser lui-meme.
 
   Style : assets/css/site-complete.css
@@ -203,8 +203,8 @@
 <body>
 
 <div class="topstrip">
-  <span data-fr="Paiement en euros, dollars, FCFA ou Mobile Money — tout passe par Selar."
-        data-en="Pay in euros, dollars, CFA or Mobile Money — everything goes through Selar.">Paiement en euros, dollars, FCFA ou Mobile Money.</span>
+  <span data-fr="Paiement par carte bancaire, depuis n'importe quel pays."
+        data-en="Pay by bank card, from any country.">Paiement par carte bancaire, depuis n'importe quel pays.</span>
   <a href="#paiement" data-fr="Comment ça marche →" data-en="How it works →">Comment ça marche →</a>
 </div>
 
@@ -302,9 +302,9 @@
     <div class="rassure">
       <div class="ras">
         <span class="ic" aria-hidden="true">💳</span>
-        <div><b data-fr="Ta devise, ton moyen" data-en="Your currency, your method">Ta devise, ton moyen</b>
-          <span data-fr="Carte, Mobile Money ou Orange Money. Selar propose ta devise automatiquement — si ce n'est pas la bonne, tu la changes en haut de la page."
-                data-en="Card, Mobile Money or Orange Money. Selar picks your currency automatically — if it's wrong, change it at the top of the page.">Carte, Mobile Money ou Orange Money.</span></div>
+        <div><b data-fr="Par carte bancaire" data-en="By bank card">Par carte bancaire</b>
+          <span data-fr="Le prix est en dollars, sur Gumroad. Ta banque fait la conversion dans ta monnaie."
+                data-en="The price is in US dollars, on Gumroad. Your bank converts it into your currency.">Le prix est en dollars, sur Gumroad.</span></div>
       </div>
       <div class="ras">
         <span class="ic" aria-hidden="true">⚡</span>
@@ -338,7 +338,7 @@
   </div>
 </footer>
 
-<script src="assets/js/catalog.js"></script>
+<script src="assets/js/catalog.js?v=20261224a"></script>
 <script src="assets/js/site-complete.js"></script>
 <script>
 (function () {

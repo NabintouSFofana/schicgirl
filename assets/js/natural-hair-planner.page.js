@@ -1,4 +1,4 @@
-var EBOOK = {"slug": "natural-hair-planner", "img_fr": "assets/natural-hair-planner-fr.webp", "img_en": "assets/natural-hair-planner-en.webp", "url_fr": "https://selar.com/planificateur", "url_en": "https://selar.com/natural-hair-planner", "price_fr": "9€", "price_en": "$10", "price_cfa": "≈ 5 900 FCFA", "cta_fr": "Obtenir mon carnet →", "cta_en": "Get my planner →"};
+var EBOOK = {"slug": "natural-hair-planner", "img_fr": "assets/natural-hair-planner-fr.webp", "img_en": "assets/natural-hair-planner-en.webp", "url_fr": "https://schicgirl.gumroad.com/l/natural-hair-planner", "url_en": "https://schicgirl.gumroad.com/l/natural-hair-planner", "price_fr": "10 $", "price_en": "$10", "price_cfa": "≈ 6 000 FCFA", "cta_fr": "Obtenir mon carnet →", "cta_en": "Get my planner →"};
   var LANG = "fr";
   function ab(p){ return (!p || p.charAt(0)==="/" || /^https?:/.test(p)) ? p : "/"+p.replace(/^\.?\//,""); }
   function T(o,k){ return LANG==="fr" ? (o[k+"_fr"]||o[k+"_en"]||"") : (o[k+"_en"]||o[k+"_fr"]||""); }

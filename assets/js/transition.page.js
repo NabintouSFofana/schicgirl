@@ -1,4 +1,4 @@
-var EBOOK = {"slug": "transition", "img_fr": "assets/transition-fr.webp", "img_en": "assets/transition-en.webp", "url_fr": "https://selar.com/transition-fr", "url_en": "https://selar.com/transition-en", "price_fr": "7€", "price_en": "$7", "price_cfa": "≈ 4 500 FCFA", "cta_fr": "Réussir ma transition →", "cta_en": "Nail my transition →"};
+var EBOOK = {"slug": "transition", "img_fr": "assets/transition-fr.webp", "img_en": "assets/transition-en.webp", "url_fr": "https://schicgirl.gumroad.com/l/transitioning", "url_en": "https://schicgirl.gumroad.com/l/transitioning", "price_fr": "8 $", "price_en": "$8", "price_cfa": "≈ 5 000 FCFA", "cta_fr": "Réussir ma transition →", "cta_en": "Nail my transition →"};
   var LANG = "fr";
   function ab(p){ return (!p || p.charAt(0)==="/" || /^https?:/.test(p)) ? p : "/"+p.replace(/^\.?\//,""); }
   function T(o,k){ return LANG==="fr" ? (o[k+"_fr"]||o[k+"_en"]||"") : (o[k+"_en"]||o[k+"_fr"]||""); }

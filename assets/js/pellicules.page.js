@@ -1,4 +1,4 @@
-var EBOOK = {"slug": "pellicules", "img_fr": "assets/pellicules.png", "img_en": "assets/dandruff.png", "url_fr": "https://selar.com/pellicules", "url_en": "https://selar.com/dandruff", "price_fr": "8€", "price_en": "$9", "price_cfa": "≈ 5 000 FCFA", "cta_fr": "Retrouver un cuir chevelu sain →", "cta_en": "Get a healthy scalp →"};
+var EBOOK = {"slug": "pellicules", "img_fr": "assets/pellicules.png", "img_en": "assets/dandruff.png", "url_fr": "https://schicgirl.gumroad.com/l/goodbye-dandruff", "url_en": "https://schicgirl.gumroad.com/l/goodbye-dandruff", "price_fr": "9 $", "price_en": "$9", "price_cfa": "≈ 5 500 FCFA", "cta_fr": "Retrouver un cuir chevelu sain →", "cta_en": "Get a healthy scalp →"};
   var LANG = "fr";
   function ab(p){ return (!p || p.charAt(0)==="/" || /^https?:/.test(p)) ? p : "/"+p.replace(/^\.?\//,""); }
   function T(o,k){ return LANG==="fr" ? (o[k+"_fr"]||o[k+"_en"]||"") : (o[k+"_en"]||o[k+"_fr"]||""); }

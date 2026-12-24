@@ -1,4 +1,4 @@
-var EBOOK = {"slug": "hydratee", "img_fr": "assets/hydratee.png", "img_en": "assets/hydrated.png", "url_fr": "https://selar.com/hydratee", "url_en": "https://selar.com/hydrated", "price_fr": "17€", "price_en": "$18", "price_cfa": "≈ 11 000 FCFA", "cta_fr": "Obtenir Hydratée →", "cta_en": "Get Hydrated →"};
+var EBOOK = {"slug": "hydratee", "img_fr": "assets/hydratee.png", "img_en": "assets/hydrated.png", "url_fr": "https://schicgirl.gumroad.com/l/hydrated", "url_en": "https://schicgirl.gumroad.com/l/hydrated", "price_fr": "19 $", "price_en": "$19", "price_cfa": "≈ 11 500 FCFA", "cta_fr": "Obtenir Hydratée →", "cta_en": "Get Hydrated →"};
   var LANG = "fr";
   function ab(p){ return (!p || p.charAt(0)==="/" || /^https?:/.test(p)) ? p : "/"+p.replace(/^\.?\//,""); }
   function T(o,k){ return LANG==="fr" ? (o[k+"_fr"]||o[k+"_en"]||"") : (o[k+"_en"]||o[k+"_fr"]||""); }
