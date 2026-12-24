@@ -37,9 +37,9 @@ function lock(){
  +'<input type="text" id="sggCode" placeholder="'+(document.documentElement.lang==='en'?'Access code':'Code d’accès')+'" autocomplete="off" style="text-transform:uppercase"/>'
  +'<button class="sgg-btn" id="sggGo">'+(document.documentElement.lang==='en'?'Unlock →':'Déverrouiller →')+'</button>'
  +'<p class="sgg-err" id="sggErr"></p>'
- +'<p class="sgg-help">'+(document.documentElement.lang==='en'?'No code yet? ':'Pas encore de code ? ')
-   +'<a href="'+(G.salesUrl||'https://schicgirl.me')+'">'+(document.documentElement.lang==='en'?'Get access':'Obtenir l’accès')+'</a>'
-   +'<br/>'+(document.documentElement.lang==='en'?'A problem? Message me on ':'Un souci ? Écris-moi sur ')
+ +'<p class="sgg-help">'+(G.salesUrl?(document.documentElement.lang==='en'?'No code yet? ':'Pas encore de code ? ')
+   +'<a href="'+G.salesUrl+'">'+(document.documentElement.lang==='en'?'Get access':'Obtenir l’accès')+'</a>'
+   +'<br/>':'')+(document.documentElement.lang==='en'?'A problem? Message me on ':'Un souci ? Écris-moi sur ')
    +'<a href="https://facebook.com/schicgirl">Facebook</a> 💛</p>'
  +'</div></div>';
  (document.body||document.documentElement).appendChild(d.firstChild);
