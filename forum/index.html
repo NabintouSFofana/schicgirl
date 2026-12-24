@@ -6792,8 +6792,8 @@ function accessPanelInit(){
   const fr = LANG === 'fr';
   $('#acc-title').textContent = fr ? 'Ouvrir un accès' : 'Open access';
   $('#acc-help').textContent = fr
-    ? 'Tape l\'email de la cliente (celui de son paiement Selar), choisis les jours (35 pour un premier paiement, 31 pour un renouvellement), puis clique. Si elle n\'a pas encore de compte, l\'accès s\'ouvrira tout seul quand elle le créera. Cliquer ouvre vraiment l\'accès. Pour vérifier un email, utilise la liste juste en dessous.'
-    : 'Type the customer\'s email (the one from her Selar payment), pick the days (35 for a first payment, 31 for a renewal), then click. If she has no account yet, access opens by itself when she creates it. Clicking really opens the access. To check an email, use the list just below.';
+    ? 'Tape l\'email de la cliente (celui de son paiement), choisis les jours (35 pour un premier paiement, 31 pour un renouvellement), puis clique. Si elle n\'a pas encore de compte, l\'accès s\'ouvrira tout seul quand elle le créera. Cliquer ouvre vraiment l\'accès. Pour vérifier un email, utilise la liste juste en dessous.'
+    : 'Type the customer\'s email (the one she paid with), pick the days (35 for a first payment, 31 for a renewal), then click. If she has no account yet, access opens by itself when she creates it. Clicking really opens the access. To check an email, use the list just below.';
   $('#acc-email').placeholder = fr ? 'email@exemple.com' : 'email@example.com';
   $('#acc-btn').textContent = fr ? 'Ouvrir l\'accès' : 'Open access';
   // 35 et 31 : un mois peut faire 31 jours, une abonnee a jour ne doit pas etre coupee
@@ -7278,14 +7278,11 @@ async function hydrateFromBackend(){
 /* ── porte d'abonnement ──────────────────────────────────────────────────────
    La base gate déjà les lectures (has_forum_access). Ici on l'interroge pour
    afficher soit le forum, soit l'écran d'abonnement — jamais un forum vide qui
-   ressemble à une panne.
-
-   ⚠️ À REMPLACER quand le produit existera sur Selar : mets ici le lien de
-   l'abonnement mensuel. Par défaut, on envoie vers Messenger, qui fonctionne. */
+   ressemble à une panne. */
 /* L'acces au forum passe par l'abonnement Le Cercle : une seule offre
    mensuelle, un seul prix a expliquer. Le lien suit la langue choisie. */
-const FORUM_SUBSCRIBE_URL_FR = 'https://selar.com/le_cercle_schicgirl';
-const FORUM_SUBSCRIBE_URL_EN = 'https://selar.com/the_circle_schicgirl';
+const FORUM_SUBSCRIBE_URL_FR = 'https://schicgirl.gumroad.com/l/le-cercle';
+const FORUM_SUBSCRIBE_URL_EN = 'https://schicgirl.gumroad.com/l/le-cercle';
 function forumSubscribeUrl(){ return (LANG === 'fr') ? FORUM_SUBSCRIBE_URL_FR : FORUM_SUBSCRIBE_URL_EN; }
 
 async function hasForumAccess(){

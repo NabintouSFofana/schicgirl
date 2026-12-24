@@ -194,7 +194,7 @@
   var state = { access: null, profile: null, trial: null };
   /* Essai de 7 jours : visible seulement avec ?essai=1 tant qu'il n'est pas
      ouvert a toutes. Pour l'ouvrir : ESSAI_OUVERT = true (ici et dans forum/). */
-  /* Retour de Selar apres un paiement : mon-compte.html?merci=1
+  /* Retour de Gumroad apres un paiement : mon-compte.html?merci=1
      On s'en souvient 3 jours, le temps que l'acces soit ouvert a la main.
      Ca n'ouvre aucun acces : ca choisit seulement le message affiche. */
   var MERCI = (function () {
@@ -304,8 +304,8 @@
 
     if (MERCI)
       h += merciHtml(T("Merci, bienvenue dans Le Cercle", "Thank you, welcome to The Circle"),
-             T("Dernière étape : crée ton compte ici, avec le même email que ton paiement Selar. Déjà un compte ? Connecte-toi. J'ouvre ton accès au forum et au Studio, en général sous 24 h.",
-               "One last step: create your account here, with the same email you used on Selar. Already have an account? Sign in. I open your access to the forum and the Studio, usually within 24 hours."));
+             T("Dernière étape : crée ton compte ici, avec le même email que ton paiement. Déjà un compte ? Connecte-toi. J'ouvre ton accès au forum et au Studio, en général sous 24 h.",
+               "One last step: create your account here, with the same email you paid with. Already have an account? Sign in. I open your access to the forum and the Studio, usually within 24 hours."));
 
     h += '<div class="panel">';
     h += '<div class="tabs" role="tablist">' +
@@ -426,8 +426,8 @@
            '</div>';
     } else if (state.access === false && MERCI) {
       h += merciHtml(T("Merci, ton accès s'ouvre bientôt", "Thank you, your access opens soon"),
-             T("Ton compte est prêt. J'ouvre ton accès au forum et au Studio, en général sous 24 h. Vérifie juste que ton compte utilise le même email que ton paiement Selar : ",
-               "Your account is ready. I open your access to the forum and the Studio, usually within 24 hours. Just check that your account uses the same email you paid with on Selar: ") + (A.email() || "—"));
+             T("Ton compte est prêt. J'ouvre ton accès au forum et au Studio, en général sous 24 h. Vérifie juste que ton compte utilise le même email que ton paiement : ",
+               "Your account is ready. I open your access to the forum and the Studio, usually within 24 hours. Just check that your account uses the same email you paid with: ") + (A.email() || "—"));
     } else if (state.access === false && ESSAI && state.trial && !tr.used) {
       h += '<div class="panel" style="text-align:center;margin-bottom:18px">' +
              '<h3>' + e(T("Essaie Le Cercle 7 jours", "Try The Circle for 7 days")) + '</h3>' +
@@ -462,8 +462,8 @@
       h += '<div class="status status-off"><span class="dot-ind"></span>' +
              '<b>' + e(T("Ton abonnement n'est pas actif", "Your membership isn't active")) + '</b>' +
              '<span class="sub">' +
-               e(T("Ton compte existe bien. L'accès au forum et au Studio s'ouvre dès que ton paiement Selar est enregistré — je l'active à la main, compte quelques heures.",
-                   "Your account exists. Access to the forum and Studio opens once your Selar payment is recorded — I activate it by hand, so allow a few hours.")) +
+               e(T("Ton compte existe bien. L'accès au forum et au Studio s'ouvre après ton paiement. Je l'ouvre à la main, en général sous 24 h.",
+                   "Your account exists. Access to the forum and Studio opens after your payment. I open it by hand, usually within 24 hours.")) +
              '</span></div>' +
            '<div class="panel" style="text-align:center;margin-bottom:18px">' +
              '<a class="btn btn-gold" href="le-cercle.html">' +
@@ -559,8 +559,8 @@
                  "To change your email, cancel or restart your subscription: ")) +
              '<a href="contact.html" style="color:var(--gold-deep);font-weight:600">' +
                e(T("écris-moi", "email me")) + '</a>' +
-             e(T(". L\'abonnement lui-même se gère depuis ton compte Selar.",
-                 ". The subscription itself is managed from your Selar account.")) + '</p>' +
+             e(T(". Pour arrêter, tu peux aussi cliquer sur « Manage membership » dans ton reçu Gumroad.",
+                 ". To cancel, you can also click “Manage membership” in your Gumroad receipt.")) + '</p>' +
          '</div>';
 
     /* Mot de passe */
