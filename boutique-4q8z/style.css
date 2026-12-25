@@ -54,7 +54,7 @@ details{border-bottom:1px solid var(--trait)}summary{padding:14px 0;font-weight:
 .mot{border-radius:14px;padding:14px 16px;margin:0 0 14px;background:#FFF6E8;border:1px solid var(--or)}.mot:empty{display:none}.mot .btn{margin-top:10px}
 .simu{display:grid;gap:10px}#boutons{min-height:120px}#boutons[aria-busy=true]{opacity:.5;pointer-events:none}
 .numero{font-size:22px;font-weight:600;letter-spacing:.04em;user-select:all;overflow-wrap:anywhere}.pied a{color:var(--orf)}#ruban[hidden]{display:none}
-.cherche{display:grid;gap:14px}.cherche label{display:grid;gap:6px;font-weight:600}.cherche input{font:inherit;font-weight:400;min-height:48px;border:1px solid var(--doux);border-radius:12px;padding:0 14px;background:#fff;color:var(--esp);width:100%;box-sizing:border-box}
+.cherche{display:grid;gap:14px} .aide{font-size:15px;line-height:1.45;color:var(--doux);margin:-6px 0 0}.cherche label{display:grid;gap:6px;font-weight:600}.cherche input{font:inherit;font-weight:400;min-height:48px;border:1px solid var(--doux);border-radius:12px;padding:0 14px;background:#fff;color:var(--esp);width:100%;box-sizing:border-box}
 .sous+.mot{margin-top:14px}
 .bio .logo{width:196px;height:196px}@media(min-width:900px){.bio .logo{width:250px;height:250px}}
 /* meme air que le link in bio */
