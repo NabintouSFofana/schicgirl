@@ -1,0 +1,55 @@
+:root{--creme:#FDF8F2;--esp:#2D1A0E;--or:#C9934A;--orf:#8A5A1C;--sable:#F3E7D6;--trait:#E6D5BE;--doux:#6E5847}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--creme);color:var(--esp);font:400 16px/1.5 Jost,system-ui,sans-serif}
+img{display:block;max-width:100%}a{color:inherit}button{font:inherit;color:inherit;cursor:pointer}
+h1,h2,h3,p,ul{margin:0}h1,h2{font-family:"Cormorant Garamond",Georgia,serif;font-weight:600;line-height:1.08;letter-spacing:-.01em;text-wrap:balance}
+:focus-visible{outline:3px solid var(--or);outline-offset:3px}
+.ruban{background:var(--esp);color:#F6E3C4;text-align:center;font-size:12.5px;padding:7px 12px}
+.page{max-width:560px;margin:0 auto;padding:16px 16px 48px}
+.haut{display:flex;justify-content:space-between;align-items:center;min-height:44px}
+.langue{display:flex;border:1px solid var(--trait);border-radius:99px;overflow:hidden;background:#fff}
+.langue button{border:0;background:none;min-width:48px;min-height:40px;font-weight:600;font-size:13px}.langue .on{background:var(--esp);color:#fff}
+.retour{background:none;border:0;padding:10px 0;font-weight:500;min-height:44px}
+.bio{text-align:center;padding:6px 0 22px}.bio .logo{width:104px;height:104px;border-radius:50%;margin:0 auto 12px;box-shadow:0 0 0 3px var(--creme),0 0 0 5px var(--or)}
+.bio h1{font-size:40px}.bio h1 i{color:var(--orf)}.bio p{color:var(--doux);max-width:34ch;margin:8px auto 0}
+.liens{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:14px}.liens a{font-size:14px;text-decoration:none;border:1px solid var(--trait);background:#fff;border-radius:99px;padding:9px 15px}
+.btn{display:flex;justify-content:center;align-items:center;width:100%;min-height:52px;border-radius:14px;border:0;background:var(--esp);color:#fff;font-weight:600;font-size:16.5px;text-decoration:none;padding:12px 18px;text-align:center}
+.btn:hover{background:#452a18}.btn.or{background:var(--or);color:var(--esp)}.btn.or:hover{background:#d8a55f}.btn.clair{background:#fff;border:1.5px solid var(--esp);color:var(--esp)}
+.kit{background:var(--esp);color:#FBEFDD;border-radius:22px;padding:22px 20px 20px}.kit h2{font-size:33px}.kit p{margin:8px 0 16px;color:#E8D3B5}.kit ul{list-style:none;padding:0;margin:0 0 18px;display:grid;grid-template-columns:1fr 1fr;gap:6px 14px;font-size:14.5px}.kit li{border-top:1px solid #5b402c;padding-top:6px}
+.une{display:block;margin-top:14px;background:#fff;border:1px solid var(--trait);border-radius:22px;overflow:hidden;width:100%;padding:0;text-align:left}
+.une .im{background:var(--sable);height:340px;overflow:hidden}.une .im img{width:100%;height:100%;object-fit:cover;object-position:50% 34%}
+.une .tx{padding:18px 20px 20px}.une h2{font-size:29px}.une p{color:var(--doux);margin:6px 0 14px}
+.bas{display:flex;justify-content:space-between;align-items:center;gap:12px}.prix{font-weight:600;font-size:21px;white-space:nowrap}
+.pastille{background:var(--or);border-radius:99px;padding:9px 17px;font-weight:600;font-size:15px}
+.sect{font-size:27px;margin:32px 0 12px}
+.liste{display:grid;gap:10px}.carte{display:grid;grid-template-columns:76px 1fr;gap:14px;align-items:center;background:#fff;border:1px solid var(--trait);border-radius:18px;padding:10px;text-align:left;width:100%;text-decoration:none;min-height:116px}
+.carte:hover,.une:hover{border-color:var(--or)}.carte img,.carte .mono{width:76px;height:100px;object-fit:cover;object-position:top;border-radius:10px}.mono{background:var(--esp);color:#E9BC7C;display:grid;place-items:center;text-align:center;font:italic 600 19px/1 "Cormorant Garamond",serif}
+.carte b{display:block;font-weight:600;line-height:1.25}.carte span.d{display:block;color:var(--doux);font-size:14px;line-height:1.38;margin:3px 0 6px}.carte .prix{font-size:17px}.carte del,.tot del{color:var(--doux);font-weight:400;font-size:.85em;margin-left:6px}
+.pied{color:var(--doux);font-size:14px;text-align:center;margin-top:34px}
+.couv{border-radius:18px;margin:4px auto 20px;width:min(270px,72%);box-shadow:0 18px 38px -16px rgba(45,26,14,.5)}
+.titre{font-size:39px;padding-top:8px}.sous{font-size:18px;color:var(--doux);margin-top:10px}.ligneprix{display:flex;align-items:baseline;gap:12px;margin:18px 0 14px;flex-wrap:wrap}.ligneprix .prix{font-size:32px}.ligneprix span:not(.prix){color:var(--doux);font-size:15px}
+.points{list-style:none;padding:0}.points li{padding:12px 0;border-bottom:1px solid var(--trait)}.points b{font-weight:600}
+.pages{display:grid;grid-template-columns:1fr 1fr;gap:12px}.pages img{border:1px solid var(--trait);border-radius:12px}
+details{border-bottom:1px solid var(--trait)}summary{padding:14px 0;font-weight:600;cursor:pointer}details p{color:var(--doux);padding:0 0 16px}
+.fixe{position:fixed;left:0;right:0;bottom:0;background:#fffaf3;border-top:1px solid var(--trait);padding:10px 16px calc(10px + env(safe-area-inset-bottom));display:flex;gap:14px;align-items:center;z-index:2}.fixe .btn{flex:1}
+.bloc{background:#fff;border:1px solid var(--trait);border-radius:20px;padding:18px;margin-top:14px}.bloc h2{font-size:25px;margin-bottom:12px}
+.lg{display:grid;grid-template-columns:52px 1fr auto;gap:12px;align-items:center;padding:6px 0}.lg img{width:52px;height:68px;object-fit:cover;object-position:top;border-radius:7px}.tot{display:flex;justify-content:space-between;border-top:1px solid var(--trait);margin-top:10px;padding-top:12px;font-weight:600;font-size:20px}
+.offre{display:grid;grid-template-columns:28px 1fr 62px;gap:12px;align-items:center;border:2px dashed var(--or);background:#FFF6E8;border-radius:20px;padding:16px;margin-top:14px;cursor:pointer}.offre input{width:26px;height:26px;accent-color:var(--esp);margin:0}.offre img{width:62px;height:80px;object-fit:cover;object-position:top;border-radius:8px}.offre b{font-weight:600}.offre span{display:block;font-size:14.5px;color:var(--doux);margin-top:3px}
+.champ{display:block;margin-bottom:10px;font-size:14px;font-weight:500}.champ i{display:block;font-style:normal;font-weight:400;font-size:16px;color:#7d6a5a;border:1px solid #cbb698;border-radius:12px;padding:13px 14px;margin-top:4px;background:var(--creme)}.deux{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pp{background:#FFC439;color:#111;font-weight:600}.pp:hover{background:#f2b626}.ou{text-align:center;color:var(--doux);margin:14px 0;font-size:14.5px}.note{color:var(--doux);font-size:14px;margin-top:12px}
+.dl{display:flex;justify-content:space-between;align-items:center;gap:12px;border-bottom:1px solid var(--trait);padding:12px 0}.dl:last-of-type{border:0}.dl button{border:0;background:var(--or);border-radius:12px;min-height:44px;padding:0 16px;font-weight:600}.dl small{display:block;color:var(--doux);font-size:14px}
+#vue.avecfixe{padding-bottom:64px}
+@media(min-width:900px){
+ .page{max-width:1120px;display:grid;grid-template-columns:300px 1fr;gap:56px;padding:36px 32px 72px;align-items:start}
+ .page.seul{display:block;max-width:980px}.page.seul #profil .bio{display:none}
+ #profil{position:sticky;top:36px}.page.seul #profil{position:static}.liste{grid-template-columns:1fr 1fr}
+ .kit{padding:30px 32px}.kit h2{font-size:42px}.kit ul{grid-template-columns:repeat(4,1fr)}.kit .btn{max-width:340px}
+ .une{display:grid;grid-template-columns:300px 1fr;align-items:stretch}.une .im{height:300px}.une .tx{padding:28px;align-self:center}.une h2{font-size:36px}
+ .prod{display:grid;grid-template-columns:350px 1fr;gap:56px;align-items:start}.prod .g{position:sticky;top:24px}.couv{width:100%}.titre{font-size:54px}.fixe{display:none}#vue.avecfixe{padding-bottom:0}
+ .caisse{display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:start}.merci{max-width:680px;margin:0 auto}
+}
+@media(max-width:899px){.seul #profil .bio{display:none}.achatpc{display:none}}
+/* version test */
+.dl button{border:0;color:var(--esp,#2D1A0E);font:inherit;cursor:pointer;background:var(--or);border-radius:12px;min-height:44px;padding:10px 16px;font-weight:600;text-decoration:none;display:flex;align-items:center}
+.mot{border-radius:14px;padding:14px 16px;margin:0 0 14px;background:#FFF6E8;border:1px solid var(--or)}.mot:empty{display:none}.mot .btn{margin-top:10px}
+.simu{display:grid;gap:10px}#boutons{min-height:120px}#boutons[aria-busy=true]{opacity:.5;pointer-events:none}
