@@ -236,6 +236,7 @@ a{color:inherit;text-decoration:none}
        feature: true       : bouton dore (seul le PREMIER bouton dore
                              visible l'est vraiment)
        jusqua: "AAAA-MM-JJ": le bouton disparait tout seul apres ce jour
+       panel: "pay"        : ouvre le panneau "Comment payer"
      ═══════════════════════════════════════════════════════════ */
   var LINKS = [
     /* Le Defi 30 Jours : en tete pendant le defi, puis il disparait
@@ -265,6 +266,16 @@ a{color:inherit;text-decoration:none}
       note_en:"Digital downloads, in French and English. Pay by card.",
       url:"https://schicgirl.gumroad.com" },
 
+    /* Selar : l'Afrique seulement, Mobile Money, en francs CFA.
+       ?currency=XOF ouvre la boutique directement en francs CFA. */
+    { label_fr:"🌍 Boutique Afrique — Mobile Money",
+      label_en:"🌍 Africa shop — Mobile Money",
+      note_fr:"Mes guides en francs CFA : Orange Money, MTN, Moov ou Wave, selon ton pays.",
+      note_en:"My guides in CFA francs: Orange Money, MTN, Moov or Wave, depending on your country.",
+      url:"https://selar.com/m/schicgirl?currency=XOF" },
+
+    { label_fr:"Comment payer par Mobile Money", label_en:"How to pay with Mobile Money", panel:"pay" },
+
     { label_fr:"Produits Amazon",  label_en:"Amazon Products",
       url:"https://www.amazon.com/shop/schicgirl" },
 
@@ -286,6 +297,48 @@ a{color:inherit;text-decoration:none}
       url:"mailto:contacte.schicgirl@gmail.com" }
   ];
 
+  /* ═══════════════════════════════════════════════════════════
+     LE PANNEAU "COMMENT PAYER" (Selar, Afrique, francs CFA)
+     ═══════════════════════════════════════════════════════════ */
+  var PAY = {
+    fr:{
+      title:"Payer par Mobile Money, en Afrique",
+      sub:"La boutique Afrique est sur Selar. Les prix sont en francs CFA et tu paies avec ton téléphone.",
+      steps:[
+        "Ouvre la <b>Boutique Afrique</b> et choisis ton guide, en français ou en anglais.",
+        "Vérifie que le prix est en <b>CFA</b>. Si tu vois une autre monnaie, choisis <b>XOF</b> en haut de la page.",
+        "Touche <b>Buy now</b> (acheter), puis <b>Checkout</b> (payer).",
+        "Écris ton <b>nom</b> et ton <b>e-mail</b>. Ton guide arrive à cette adresse : vérifie-la bien.",
+        "Choisis <b>Mobile money</b>, puis ton opérateur, et écris ton <b>numéro</b>.",
+        "Valide le paiement sur ton téléphone. Selar t'envoie ensuite un e-mail avec le lien de ton guide."
+      ],
+      figs:[
+        { src:"assets/payer-mobile-money-selar.png", cap:"La page de paiement : ton nom, ton e-mail, puis « Mobile money »." },
+        { src:"assets/how-to-pay-checkout-fr.png", cap:"Ensuite, choisis ton opérateur et écris ton numéro. Le prix dépend du guide." }
+      ],
+      note:"Le Cercle se paie seulement par carte, avec le bouton « S'abonner au Cercle ».<br><br>Tu ne reçois rien ? Regarde dans tes <b>spams</b> et dans l'onglet <b>Promotions</b> de Gmail. Si ce n'est toujours pas là, écris-moi.",
+      help:"Un souci ? Écris-moi →"
+    },
+    en:{
+      title:"Paying with Mobile Money, in Africa",
+      sub:"The Africa shop is on Selar. Prices are in CFA francs and you pay with your phone.",
+      steps:[
+        "Open the <b>Africa shop</b> and pick your guide, in French or in English.",
+        "Check that the price is in <b>CFA</b>. If you see another currency, choose <b>XOF</b> at the top of the page.",
+        "Tap <b>Buy now</b>, then <b>Checkout</b>.",
+        "Enter your <b>name</b> and <b>email</b>. Your guide is sent there, so double-check it.",
+        "Choose <b>Mobile money</b>, then your operator, and enter your <b>number</b>.",
+        "Confirm the payment on your phone. Selar then emails you the link to your guide."
+      ],
+      figs:[
+        { src:"assets/payer-mobile-money-selar.png", cap:"The checkout page: your name, your email, then “Mobile money”." },
+        { src:"assets/how-to-pay-checkout-fr.png", cap:"Next, choose your operator and enter your number. The price depends on the guide." }
+      ],
+      note:"The Circle is paid by card only, with the “Subscribe to The Circle” button.<br><br>Nothing arrived? Check your <b>spam</b> folder and Gmail's <b>Promotions</b> tab. Still nothing? Write to me.",
+      help:"Something went wrong? Email me →"
+    }
+  };
+
   /* Les memes formulations que la page d'accueil de schicgirl.me. */
   var UI = {
     fr:{ tag:"Spécialiste cheveux crépus Type 4", foot:"Tous mes liens au même endroit.",
@@ -294,8 +347,11 @@ a{color:inherit;text-decoration:none}
          title:"Schicgirl — All my links", nav:"Links" }
   };
 
+  var MAIL = "mailto:contacte.schicgirl@gmail.com";
+
   var $ = function(s){ return document.querySelector(s); };
   var lang = "fr";
+  var payOpen = false;
 
   /* Les liens externes s'ouvrent dans un nouvel onglet ; mailto: dans
      le client mail (pas de nouvel onglet vide). */
@@ -303,6 +359,30 @@ a{color:inherit;text-decoration:none}
 
   function esc(s){
     return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+  }
+
+  function payHTML(){
+    var p = PAY[lang];
+    var h = '<div class="pay-panel" id="pay-panel" role="region" aria-label="'+esc(p.title)+'">';
+    h += '<h2>'+esc(p.title)+'</h2>';
+    h += '<p class="sub">'+esc(p.sub)+'</p>';
+    h += '<ol class="steps">';
+    for (var i=0;i<p.steps.length;i++){ h += '<li>'+p.steps[i]+'</li>'; }
+    h += '</ol>';
+    for (var j=0;j<p.figs.length;j++){
+      /* Si une capture manque, la figure disparait au lieu d'afficher
+         une image cassee. */
+      h += '<figure class="pay-fig">'
+         +   '<img src="'+esc(p.figs[j].src)+'" alt="'+esc(p.figs[j].cap)+'"'
+         +     ' loading="lazy" decoding="async"'
+         +     ' onerror="this.closest(\'figure\').style.display=\'none\'">'
+         +   '<figcaption>'+esc(p.figs[j].cap)+'</figcaption>'
+         + '</figure>';
+    }
+    h += '<p class="pay-note">'+p.note+'</p>';
+    h += '<a class="pay-help" href="'+MAIL+'">'+esc(p.help)+'</a>';
+    h += '</div>';
+    return h;
   }
 
   function render(){
@@ -327,12 +407,29 @@ a{color:inherit;text-decoration:none}
                 + (note ? '<small>'+esc(note)+'</small>' : '')
                 + '</span>';
 
-      var url = L.url || (lang === "fr" ? L.url_fr : L.url_en);
-      var tgt = isExternal(url) ? ' target="_blank" rel="noopener"' : '';
-      html += '<a class="'+cls+'" href="'+esc(url)+'"'+tgt+'>'
-            + texte + '<span class="arrow" aria-hidden="true">›</span></a>';
+      if (L.panel === "pay"){
+        html += '<button type="button" class="'+cls+' pay-btn" id="pay-btn"'
+              + ' aria-expanded="'+(payOpen?"true":"false")+'" aria-controls="pay-panel">'
+              + texte + '<span class="arrow" aria-hidden="true">›</span></button>'
+              + payHTML();
+      } else {
+        var url = L.url || (lang === "fr" ? L.url_fr : L.url_en);
+        var tgt = isExternal(url) ? ' target="_blank" rel="noopener"' : '';
+        html += '<a class="'+cls+'" href="'+esc(url)+'"'+tgt+'>'
+              + texte + '<span class="arrow" aria-hidden="true">›</span></a>';
+      }
     }
     $("#links").innerHTML = html;
+
+    if (payOpen) $("#pay-panel").classList.add("open");
+
+    $("#pay-btn").addEventListener("click", function(){
+      payOpen = !payOpen;
+      this.setAttribute("aria-expanded", payOpen ? "true" : "false");
+      var panel = $("#pay-panel");
+      panel.classList.toggle("open", payOpen);
+      if (payOpen) panel.scrollIntoView({ behavior:"smooth", block:"nearest" });
+    });
   }
 
   function setLang(next){
