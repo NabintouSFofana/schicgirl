@@ -260,21 +260,21 @@ a{color:inherit;text-decoration:none}
       url:"https://schicgirl.me/bd/" },
 
     /* La boutique : Gumroad, paiement par carte. */
-    { label_fr:"🛍️ La boutique — mes guides",
-      label_en:"🛍️ The shop — my guides",
-      note_fr:"En téléchargement, en français et en anglais. Paiement par carte.",
-      note_en:"Digital downloads, in French and English. Pay by card.",
+    { label_fr:"🛍️ Mes guides — payer par carte",
+      label_en:"🛍️ My guides — pay by card",
+      note_fr:"Tu as une carte bancaire ? Clique ici. Les prix sont en dollars.",
+      note_en:"Do you have a bank card? Tap here. Prices are in US dollars.",
       url:"https://schicgirl.gumroad.com" },
 
     /* Selar : l'Afrique seulement, Mobile Money, en francs CFA.
        ?currency=XOF ouvre la boutique directement en francs CFA. */
-    { label_fr:"🌍 Boutique Afrique — Mobile Money",
-      label_en:"🌍 Africa shop — Mobile Money",
-      note_fr:"Mes guides en francs CFA : Orange Money, MTN, Moov ou Wave, selon ton pays.",
-      note_en:"My guides in CFA francs: Orange Money, MTN, Moov or Wave, depending on your country.",
+    { label_fr:"🌍 Mes guides — payer par Mobile Money",
+      label_en:"🌍 My guides — pay with Mobile Money",
+      note_fr:"Tu es en Afrique ? Clique ici. Orange Money, MTN, Moov ou Wave, selon ton pays. Prix en francs CFA.",
+      note_en:"Are you in Africa? Tap here. Orange Money, MTN, Moov or Wave, depending on your country. Prices in CFA francs.",
       url:"https://selar.com/m/schicgirl?currency=XOF" },
 
-    { label_fr:"Comment payer par Mobile Money", label_en:"How to pay with Mobile Money", panel:"pay" },
+    { label_fr:"Mobile Money : comment faire ?", label_en:"Mobile Money: how does it work?", panel:"pay" },
 
     { label_fr:"Produits Amazon",  label_en:"Amazon Products",
       url:"https://www.amazon.com/shop/schicgirl" },
@@ -302,39 +302,37 @@ a{color:inherit;text-decoration:none}
      ═══════════════════════════════════════════════════════════ */
   var PAY = {
     fr:{
-      title:"Payer par Mobile Money, en Afrique",
-      sub:"La boutique Afrique est sur Selar. Les prix sont en francs CFA et tu paies avec ton téléphone.",
+      title:"Payer par Mobile Money",
+      sub:"Tu paies avec ton téléphone, en francs CFA. Le site de paiement s'appelle Selar.",
       steps:[
-        "Ouvre la <b>Boutique Afrique</b> et choisis ton guide, en français ou en anglais.",
-        "Vérifie que le prix est en <b>CFA</b>. Si tu vois une autre monnaie, choisis <b>XOF</b> en haut de la page.",
-        "Touche <b>Buy now</b> (acheter), puis <b>Checkout</b> (payer).",
-        "Écris ton <b>nom</b> et ton <b>e-mail</b>. Ton guide arrive à cette adresse : vérifie-la bien.",
-        "Choisis <b>Mobile money</b>, puis ton opérateur, et écris ton <b>numéro</b>.",
-        "Valide le paiement sur ton téléphone. Selar t'envoie ensuite un e-mail avec le lien de ton guide."
+        "Clique sur <b>« Mes guides — payer par Mobile Money »</b> et choisis ton guide.",
+        "Touche <b>Buy now</b>, puis <b>Checkout</b>. Cela veut dire « acheter », puis « payer ».",
+        "Écris ton nom et ton <b>e-mail</b>. Vérifie bien l'e-mail : ton guide arrive là.",
+        "Touche <b>Mobile money</b>, choisis ton opérateur et écris ton numéro.",
+        "Valide sur ton téléphone. Tu reçois un e-mail avec ton guide."
       ],
       figs:[
-        { src:"assets/payer-mobile-money-selar.png", cap:"La page de paiement : ton nom, ton e-mail, puis « Mobile money »." },
-        { src:"assets/how-to-pay-checkout-fr.png", cap:"Ensuite, choisis ton opérateur et écris ton numéro. Le prix dépend du guide." }
+        { src:"assets/payer-mobile-money-selar.png", cap:"Étape 3 et étape 4 : ton nom, ton e-mail, puis « Mobile money »." },
+        { src:"assets/how-to-pay-checkout-fr.png", cap:"Étape 4 : ton opérateur et ton numéro. Le prix change selon le guide." }
       ],
-      note:"Le Cercle se paie seulement par carte, avec le bouton « S'abonner au Cercle ».<br><br>Tu ne reçois rien ? Regarde dans tes <b>spams</b> et dans l'onglet <b>Promotions</b> de Gmail. Si ce n'est toujours pas là, écris-moi.",
+      note:"<b>Tu n'as rien reçu ?</b> Regarde dans tes spams. Toujours rien ? Écris-moi, je t'aide.<br><br><b>Et Le Cercle ?</b> Il se paie seulement par carte.",
       help:"Un souci ? Écris-moi →"
     },
     en:{
-      title:"Paying with Mobile Money, in Africa",
-      sub:"The Africa shop is on Selar. Prices are in CFA francs and you pay with your phone.",
+      title:"Paying with Mobile Money",
+      sub:"You pay with your phone, in CFA francs. The payment site is called Selar.",
       steps:[
-        "Open the <b>Africa shop</b> and pick your guide, in French or in English.",
-        "Check that the price is in <b>CFA</b>. If you see another currency, choose <b>XOF</b> at the top of the page.",
+        "Tap <b>“My guides — pay with Mobile Money”</b> and choose your guide.",
         "Tap <b>Buy now</b>, then <b>Checkout</b>.",
-        "Enter your <b>name</b> and <b>email</b>. Your guide is sent there, so double-check it.",
-        "Choose <b>Mobile money</b>, then your operator, and enter your <b>number</b>.",
-        "Confirm the payment on your phone. Selar then emails you the link to your guide."
+        "Enter your name and <b>email</b>. Check the email carefully: your guide is sent there.",
+        "Tap <b>Mobile money</b>, choose your operator and enter your number.",
+        "Confirm on your phone. You get an email with your guide."
       ],
       figs:[
-        { src:"assets/payer-mobile-money-selar.png", cap:"The checkout page: your name, your email, then “Mobile money”." },
-        { src:"assets/how-to-pay-checkout-fr.png", cap:"Next, choose your operator and enter your number. The price depends on the guide." }
+        { src:"assets/payer-mobile-money-selar.png", cap:"Step 3 and step 4: your name, your email, then “Mobile money”." },
+        { src:"assets/how-to-pay-checkout-fr.png", cap:"Step 4: your operator and your number. The price depends on the guide." }
       ],
-      note:"The Circle is paid by card only, with the “Subscribe to The Circle” button.<br><br>Nothing arrived? Check your <b>spam</b> folder and Gmail's <b>Promotions</b> tab. Still nothing? Write to me.",
+      note:"<b>Nothing arrived?</b> Check your spam folder. Still nothing? Write to me and I'll help.<br><br><b>What about The Circle?</b> It can only be paid by card.",
       help:"Something went wrong? Email me →"
     }
   };
