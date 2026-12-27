@@ -111,6 +111,13 @@
     <div class="grid grid-3" id="shopGrid"></div>
     <p class="empty hide" id="shopEmpty"
        data-fr="Aucun guide dans cette catégorie." data-en="No guides in this category.">Aucun guide dans cette catégorie.</p>
+
+    <!-- La boutique PayPal de schicgirl.me : un seul livre pour l'instant. -->
+    <div id="paypal" style="margin:34px auto 0;max-width:640px;padding:26px 22px;text-align:center;background:#fff;border:1.5px solid #C9934A;border-radius:20px">
+      <h3 style="margin:0 0 8px" data-fr="Tu préfères payer avec PayPal ?" data-en="Prefer to pay with PayPal?">Tu préfères payer avec PayPal ?</h3>
+      <p style="margin:0 0 18px" data-fr="C'est possible pour « Pourquoi rien ne fonctionne », 13 $. Tu paies avec PayPal ou ta carte." data-en="You can for “Why Nothing Works”, $13. Pay with PayPal or your card.">C'est possible pour « Pourquoi rien ne fonctionne », 13 $. Tu paies avec PayPal ou ta carte.</p>
+      <a class="btn btn-gold" data-href-fr="/guides-achat/?lang=fr#produit" data-href-en="/guides-achat/?lang=en#produit" href="/guides-achat/?lang=fr#produit" data-fr="Payer avec PayPal →" data-en="Pay with PayPal →">Payer avec PayPal →</a>
+    </div>
   </div>
 </section>
 
@@ -201,8 +208,8 @@
       <div class="reveal">
         <span class="eyebrow" data-fr="Comment payer" data-en="How to pay">Comment payer</span>
         <h2 style="margin:10px 0 14px"
-            data-fr="Tu as <em>deux choix</em>." data-en="You have <em>two choices</em>.">Tu as <em>deux choix</em>.</h2>
-        <p class="lead" style="margin-bottom:26px" data-fr="Par carte bancaire, ou par Mobile Money si tu es en Afrique." data-en="By bank card, or with Mobile Money if you're in Africa.">Par carte bancaire, ou par Mobile Money si tu es en Afrique.</p>
+            data-fr="Tu as <em>trois choix</em>." data-en="You have <em>three choices</em>.">Tu as <em>trois choix</em>.</h2>
+        <p class="lead" style="margin-bottom:26px" data-fr="Par carte bancaire, avec PayPal, ou par Mobile Money si tu es en Afrique." data-en="By bank card, with PayPal, or with Mobile Money if you're in Africa.">Par carte bancaire, avec PayPal, ou par Mobile Money si tu es en Afrique.</p>
 
         <h3 style="margin:0 0 14px" data-fr="1. Tu as une carte bancaire" data-en="1. You have a bank card">1. Tu as une carte bancaire</h3>
         <ol class="steps">
@@ -213,7 +220,17 @@
           <li><b data-fr="Reçois ton guide" data-en="Get your guide">Reçois ton guide</b>
               <span data-fr="Il arrive par e-mail, juste après le paiement." data-en="It arrives by email, right after you pay.">Il arrive par e-mail, juste après le paiement.</span></li>
         </ol>
-        <h3 id="mobile-money" style="margin:34px 0 14px" data-fr="2. Tu es en Afrique : Mobile Money" data-en="2. You're in Africa: Mobile Money">2. Tu es en Afrique : Mobile Money</h3>
+        <h3 id="payer-paypal" style="margin:34px 0 14px" data-fr="2. Tu préfères PayPal" data-en="2. You prefer PayPal">2. Tu préfères PayPal</h3>
+        <ol class="steps">
+          <li><b data-fr="Ouvre la boutique PayPal" data-en="Open the PayPal store">Ouvre la boutique PayPal</b>
+              <span data-fr="Clique sur le lien juste en dessous. Pour l'instant, il y a un livre : « Pourquoi rien ne fonctionne »." data-en="Tap the link just below. For now, there is one book: “Why Nothing Works”.">Clique sur le lien juste en dessous. Pour l'instant, il y a un livre : « Pourquoi rien ne fonctionne ».</span></li>
+          <li><b data-fr="Paie avec PayPal ou ta carte" data-en="Pay with PayPal or your card">Paie avec PayPal ou ta carte</b>
+              <span data-fr="Le prix est en dollars." data-en="The price is in US dollars.">Le prix est en dollars.</span></li>
+          <li><b data-fr="Télécharge ton guide tout de suite" data-en="Download your guide right away">Télécharge ton guide tout de suite</b>
+              <span data-fr="Il s'affiche sur la page, juste après le paiement. Il n'arrive pas par e-mail. Garde bien ton numéro de commande (SG-…) pour le retrouver." data-en="It appears on the page, right after you pay. It is not sent by email. Keep your order number (SG-…) so you can find it again.">Il s'affiche sur la page, juste après le paiement. Il n'arrive pas par e-mail. Garde bien ton numéro de commande (SG-…) pour le retrouver.</span></li>
+        </ol>
+        <p style="margin-top:18px"><a data-href-fr="/guides-achat/?lang=fr#produit" data-href-en="/guides-achat/?lang=en#produit" href="/guides-achat/?lang=fr#produit" style="color:var(--gold-deep);font-weight:600" data-fr="Ouvrir la boutique PayPal →" data-en="Open the PayPal store →">Ouvrir la boutique PayPal →</a></p>
+        <h3 id="mobile-money" style="margin:34px 0 14px" data-fr="3. Tu es en Afrique : Mobile Money" data-en="3. You're in Africa: Mobile Money">3. Tu es en Afrique : Mobile Money</h3>
         <ol class="steps">
           <li><b data-fr="Choisis ton guide" data-en="Choose your guide">Choisis ton guide</b>
               <span data-fr="Clique sur le lien juste en dessous. Touche Buy now (acheter), puis Checkout (payer). Les prix sont en francs CFA." data-en="Tap the link just below, then Buy now and Checkout. Prices are in CFA francs.">Clique sur le lien juste en dessous. Touche Buy now (acheter), puis Checkout (payer). Les prix sont en francs CFA.</span></li>
@@ -249,8 +266,8 @@
           </details>
           <details>
             <summary data-fr="Les guides sont en français ou en anglais ?" data-en="Are the guides in French or English?">Les guides sont en français ou en anglais ?</summary>
-            <div class="answer" data-fr="Les deux. Par carte, tu reçois le français et l'anglais. Par Mobile Money, tu choisis une langue."
-                                data-en="Both. By card, you get French and English. With Mobile Money, you choose one language.">
+            <div class="answer" data-fr="Les deux. Par carte ou avec PayPal, tu reçois le français et l'anglais. Par Mobile Money, tu choisis une langue."
+                                data-en="Both. By card or PayPal, you get French and English. With Mobile Money, you choose one language.">
               Les deux langues existent.</div>
           </details>
           <details>
