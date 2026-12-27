@@ -14,7 +14,7 @@ window.SG_CATALOG.products = [
             title_fr: "Pack Démarrer", title_en: "Starter Pack",
             desc_fr: "Pourquoi Rien Ne Fonctionne + Hydratée. Comprends tes cheveux, puis garde-les hydratés. 25 $ au lieu de 32 $ si tu les prends séparément.",
             desc_en: "Why Nothing Works + Hydrated. Understand your hair, then keep it hydrated. $25 instead of $32 if you buy them separately.",
-            price_fr: "25 $", price_en: "$25", cfa: "≈ 15 000 FCFA", url_fr: "https://schicgirl.gumroad.com/l/starter-pack", url_en: "https://schicgirl.gumroad.com/l/starter-pack" },
+            price_fr: "25 $", price_en: "$25", cfa: "≈ 15 000 FCFA", url_fr: "/guides-achat/?lang=fr#paiement-pack", url_en: "/guides-achat/?lang=en#paiement-pack" },
           { id: "creer-ma-routine", img_fr: "assets/creer-ma-routine-fr.webp", img_en: "assets/creer-ma-routine-en.webp", badge_fr: "Nouveau", badge_en: "New",
             title_fr: "Comment créer ma routine", title_en: "Build My Hair Routine",
             desc_fr: "Crée, étape par étape, la routine Type 4 qui marche pour TOI.",

@@ -112,11 +112,26 @@
     <p class="empty hide" id="shopEmpty"
        data-fr="Aucun guide dans cette catégorie." data-en="No guides in this category.">Aucun guide dans cette catégorie.</p>
 
-    <!-- La boutique de schicgirl.me : tous les guides, carte ou PayPal. -->
-    <div id="paypal" style="margin:34px auto 0;max-width:640px;padding:26px 22px;text-align:center;background:#fff;border:1.5px solid #C9934A;border-radius:20px">
-      <h3 style="margin:0 0 8px" data-fr="Paie par carte ou avec PayPal" data-en="Pay by card or with PayPal">Paie par carte ou avec PayPal</h3>
-      <p style="margin:0 0 18px" data-fr="Tous mes guides sont dans ma boutique. Tu les télécharges juste après le paiement." data-en="All my guides are in my shop. You download them right after you pay.">Tous mes guides sont dans ma boutique. Tu les télécharges juste après le paiement.</p>
-      <a class="btn btn-gold" data-href-fr="/guides-achat/?lang=fr" data-href-en="/guides-achat/?lang=en" href="/guides-achat/?lang=fr" data-fr="Ouvrir ma boutique →" data-en="Open my shop →">Ouvrir ma boutique →</a>
+    <!-- Les trois boutiques -->
+    <div id="paypal" style="margin-top:48px;text-align:center">
+      <h3 style="margin:0 0 20px" data-fr="Où acheter mes guides&nbsp;?" data-en="Where to buy my guides">Où acheter mes guides&nbsp;?</h3>
+      <div style="display:flex;flex-wrap:wrap;gap:18px">
+        <div style="flex:1 1 250px;display:flex;flex-direction:column;padding:24px 20px;background:#fff;border:2px solid #C9934A;border-radius:20px">
+          <b style="font-size:18px" data-fr="Ma boutique" data-en="My shop">Ma boutique</b>
+          <p style="margin:8px 0 18px;flex:1" data-fr="Par carte ou avec PayPal. Tu télécharges ton guide juste après le paiement." data-en="By card or with PayPal. You download your guide right after you pay.">Par carte ou avec PayPal. Tu télécharges ton guide juste après le paiement.</p>
+          <a class="btn btn-gold" data-href-fr="/guides-achat/?lang=fr" data-href-en="/guides-achat/?lang=en" href="/guides-achat/?lang=fr" data-fr="Ouvrir ma boutique →" data-en="Open my shop →">Ouvrir ma boutique →</a>
+        </div>
+        <div style="flex:1 1 250px;display:flex;flex-direction:column;padding:24px 20px;background:#fff;border:1px solid #e6d8c3;border-radius:20px">
+          <b style="font-size:18px">Gumroad</b>
+          <p style="margin:8px 0 18px;flex:1" data-fr="Par carte. Ton guide arrive par e&#8209;mail." data-en="By card. Your guide arrives by email.">Par carte. Ton guide arrive par e&#8209;mail.</p>
+          <a class="btn btn-ghost" href="https://schicgirl.gumroad.com" target="_blank" rel="noopener" data-fr="Aller sur Gumroad →" data-en="Go to Gumroad →">Aller sur Gumroad →</a>
+        </div>
+        <div style="flex:1 1 250px;display:flex;flex-direction:column;padding:24px 20px;background:#fff;border:1px solid #e6d8c3;border-radius:20px">
+          <b style="font-size:18px" data-fr="Selar, pour l'Afrique" data-en="Selar, for Africa">Selar, pour l'Afrique</b>
+          <p style="margin:8px 0 18px;flex:1" data-fr="Par Mobile Money, en francs CFA. Ton guide arrive par e&#8209;mail." data-en="With Mobile Money, in CFA francs. Your guide arrives by email.">Par Mobile Money, en francs CFA. Ton guide arrive par e&#8209;mail.</p>
+          <a class="btn btn-ghost" href="https://selar.com/m/schicgirl?currency=XOF" target="_blank" rel="noopener" data-fr="Voir les prix en FCFA →" data-en="See prices in CFA francs →">Voir les prix en FCFA →</a>
+        </div>
+      </div>
     </div>
   </div>
 </section>
@@ -211,16 +226,7 @@
             data-fr="Tu as <em>trois choix</em>." data-en="You have <em>three choices</em>.">Tu as <em>trois choix</em>.</h2>
         <p class="lead" style="margin-bottom:26px" data-fr="Par carte bancaire, avec PayPal, ou par Mobile Money si tu es en Afrique." data-en="By bank card, with PayPal, or with Mobile Money if you're in Africa.">Par carte bancaire, avec PayPal, ou par Mobile Money si tu es en Afrique.</p>
 
-        <h3 style="margin:0 0 14px" data-fr="1. Tu as une carte bancaire" data-en="1. You have a bank card">1. Tu as une carte bancaire</h3>
-        <ol class="steps">
-          <li><b data-fr="Choisis ton guide" data-en="Choose your guide">Choisis ton guide</b>
-              <span data-fr="Clique sur le bouton du guide. La page de paiement s'ouvre sur Gumroad." data-en="Tap the guide's button. The payment page opens on Gumroad.">Clique sur le bouton du guide. La page de paiement s'ouvre sur Gumroad.</span></li>
-          <li><b data-fr="Écris ton e-mail, puis les chiffres de ta carte" data-en="Enter your email, then your card details">Écris ton e-mail, puis les chiffres de ta carte</b>
-              <span data-fr="Le prix est en dollars. Ta banque le change dans ta monnaie." data-en="The price is in US dollars. Your bank converts it.">Le prix est en dollars. Ta banque le change dans ta monnaie.</span></li>
-          <li><b data-fr="Reçois ton guide" data-en="Get your guide">Reçois ton guide</b>
-              <span data-fr="Il arrive par e-mail, juste après le paiement." data-en="It arrives by email, right after you pay.">Il arrive par e-mail, juste après le paiement.</span></li>
-        </ol>
-        <h3 id="payer-paypal" style="margin:34px 0 14px" data-fr="2. Dans ma boutique : carte ou PayPal" data-en="2. In my shop: card or PayPal">2. Dans ma boutique : carte ou PayPal</h3>
+        <h3 id="payer-paypal" style="margin:0 0 14px" data-fr="1. Dans ma boutique : carte ou PayPal" data-en="1. In my shop: card or PayPal">1. Dans ma boutique : carte ou PayPal</h3>
         <ol class="steps">
           <li><b data-fr="Ouvre ma boutique" data-en="Open my shop">Ouvre ma boutique</b>
               <span data-fr="Clique sur le lien juste en dessous, puis choisis ton guide." data-en="Tap the link just below, then choose your guide.">Clique sur le lien juste en dessous, puis choisis ton guide.</span></li>
@@ -230,6 +236,16 @@
               <span data-fr="Il s'affiche sur la page, juste après le paiement. Il n'arrive pas par e-mail. Garde bien ton numéro de commande (SG-…) pour le retrouver." data-en="It appears on the page, right after you pay. It is not sent by email. Keep your order number (SG-…) so you can find it again.">Il s'affiche sur la page, juste après le paiement. Il n'arrive pas par e-mail. Garde bien ton numéro de commande (SG-…) pour le retrouver.</span></li>
         </ol>
         <p style="margin-top:18px"><a data-href-fr="/guides-achat/?lang=fr" data-href-en="/guides-achat/?lang=en" href="/guides-achat/?lang=fr" style="color:var(--gold-deep);font-weight:600" data-fr="Ouvrir ma boutique →" data-en="Open my shop →">Ouvrir ma boutique →</a></p>
+        <h3 id="payer-gumroad" style="margin:34px 0 14px" data-fr="2. Sur Gumroad : par carte" data-en="2. On Gumroad: by card">2. Sur Gumroad : par carte</h3>
+        <ol class="steps">
+          <li><b data-fr="Choisis ton guide" data-en="Choose your guide">Choisis ton guide</b>
+              <span data-fr="Clique sur le lien juste en dessous, puis choisis ton guide." data-en="Tap the link just below, then choose your guide.">Clique sur le lien juste en dessous, puis choisis ton guide.</span></li>
+          <li><b data-fr="Écris ton e-mail, puis les chiffres de ta carte" data-en="Enter your email, then your card details">Écris ton e-mail, puis les chiffres de ta carte</b>
+              <span data-fr="Le prix est en dollars. Ta banque le change dans ta monnaie." data-en="The price is in US dollars. Your bank converts it.">Le prix est en dollars. Ta banque le change dans ta monnaie.</span></li>
+          <li><b data-fr="Reçois ton guide" data-en="Get your guide">Reçois ton guide</b>
+              <span data-fr="Il arrive par e-mail, juste après le paiement." data-en="It arrives by email, right after you pay.">Il arrive par e-mail, juste après le paiement.</span></li>
+        </ol>
+        <p style="margin-top:18px"><a href="https://schicgirl.gumroad.com" target="_blank" rel="noopener" style="color:var(--gold-deep);font-weight:600" data-fr="Aller sur Gumroad →" data-en="Go to Gumroad →">Aller sur Gumroad →</a></p>
         <h3 id="mobile-money" style="margin:34px 0 14px" data-fr="3. Tu es en Afrique : Mobile Money" data-en="3. You're in Africa: Mobile Money">3. Tu es en Afrique : Mobile Money</h3>
         <ol class="steps">
           <li><b data-fr="Choisis ton guide" data-en="Choose your guide">Choisis ton guide</b>
@@ -377,7 +393,7 @@
   </div>
 </footer>
 
-<script src="assets/js/catalog.js?v=20261224b"></script>
+<script src="assets/js/catalog.js?v=20261227a"></script>
 <script src="assets/js/site-complete.js"></script>
 <script>
 (function () {
