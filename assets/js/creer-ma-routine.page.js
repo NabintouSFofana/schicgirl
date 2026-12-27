@@ -1,4 +1,4 @@
-var EBOOK = {"slug": "creer-ma-routine", "img_fr": "assets/creer-ma-routine-fr.webp", "img_en": "assets/creer-ma-routine-en.webp", "url_fr": "/guides-achat/?lang=fr#produit-routine", "url_en": "/guides-achat/?lang=en#produit-routine", "price_fr": "21 $", "price_en": "$21", "price_cfa": "≈ 13 000 FCFA", "cta_fr": "Créer ma routine →", "cta_en": "Build my routine →"};
+var EBOOK = {"slug": "creer-ma-routine", "img_fr": "assets/creer-ma-routine-fr.webp", "img_en": "assets/creer-ma-routine-en.webp", "url_fr": "/guides-achat/?lang=fr#produit-routine", "url_en": "/guides-achat/?lang=en#produit-routine", "price_fr": "21 $", "price_en": "$21", "price_cfa": "12 500 FCFA", "cta_fr": "Créer ma routine →", "cta_en": "Build my routine →"};
   var LANG = "fr";
   function ab(p){ return (!p || p.charAt(0)==="/" || /^https?:/.test(p)) ? p : "/"+p.replace(/^\.?\//,""); }
   function T(o,k){ return LANG==="fr" ? (o[k+"_fr"]||o[k+"_en"]||"") : (o[k+"_en"]||o[k+"_fr"]||""); }

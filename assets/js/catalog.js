@@ -20,7 +20,7 @@ window.SG_CATALOG.products = [
             desc_fr: "Crée, étape par étape, la routine Type 4 qui marche pour TOI.",
             desc_en: "Build, step by step, the Type 4 routine that works for YOU.",
             bonus_fr: "🎁 + Calendrier Routine + Pack Suivi offerts", bonus_en: "🎁 + Routine Calendar + Tracker Pack free",
-            price_fr: "21 $", price_en: "$21", cfa: "≈ 13 000 FCFA", url_fr: "/fr/creer-ma-routine-capillaire/", url_en: "/en/build-my-hair-routine/" },
+            price_fr: "21 $", price_en: "$21", cfa: "12 500 FCFA", url_fr: "/fr/creer-ma-routine-capillaire/", url_en: "/en/build-my-hair-routine/" },
           { id: "hydratee", img_fr: "assets/hydratee.webp", img_en: "assets/hydrated.webp", badge_fr: "Best-seller", badge_en: "Best-seller",
             title_fr: "Hydratée", title_en: "Hydrated",
             desc_fr: "Diagnostique ta porosité, superpose dans le bon ordre, et retiens enfin l'hydratation.",
