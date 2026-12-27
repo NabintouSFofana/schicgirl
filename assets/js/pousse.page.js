@@ -1,4 +1,4 @@
-var EBOOK = {"slug": "pousse", "img_fr": "assets/pousse.webp", "img_en": "assets/grow.webp", "url_fr": "https://schicgirl.gumroad.com/l/grow-and-protect", "url_en": "https://schicgirl.gumroad.com/l/grow-and-protect", "price_fr": "15 $", "price_en": "$15", "price_cfa": "≈ 9 000 FCFA", "cta_fr": "Obtenir Pousse & Protège →", "cta_en": "Get Grow & Protect →"};
+var EBOOK = {"slug": "pousse", "img_fr": "assets/pousse.webp", "img_en": "assets/grow.webp", "url_fr": "/guides-achat/?lang=fr#produit-pousse", "url_en": "/guides-achat/?lang=en#produit-pousse", "price_fr": "15 $", "price_en": "$15", "price_cfa": "≈ 9 000 FCFA", "cta_fr": "Obtenir Pousse & Protège →", "cta_en": "Get Grow & Protect →"};
   var LANG = "fr";
   function ab(p){ return (!p || p.charAt(0)==="/" || /^https?:/.test(p)) ? p : "/"+p.replace(/^\.?\//,""); }
   function T(o,k){ return LANG==="fr" ? (o[k+"_fr"]||o[k+"_en"]||"") : (o[k+"_en"]||o[k+"_fr"]||""); }

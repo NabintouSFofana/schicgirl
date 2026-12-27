@@ -1,4 +1,4 @@
-var EBOOK = {"slug": "recettes", "img_fr": "assets/recettes-fr.webp", "img_en": "assets/recettes-en.webp", "url_fr": "https://schicgirl.gumroad.com/l/type4-recipes", "url_en": "https://schicgirl.gumroad.com/l/type4-recipes", "price_fr": "10 $", "price_en": "$10", "price_cfa": "≈ 6 000 FCFA", "cta_fr": "Obtenir mes recettes →", "cta_en": "Get my recipes →"};
+var EBOOK = {"slug": "recettes", "img_fr": "assets/recettes-fr.webp", "img_en": "assets/recettes-en.webp", "url_fr": "/guides-achat/?lang=fr#produit-recettes", "url_en": "/guides-achat/?lang=en#produit-recettes", "price_fr": "10 $", "price_en": "$10", "price_cfa": "≈ 6 000 FCFA", "cta_fr": "Obtenir mes recettes →", "cta_en": "Get my recipes →"};
   var LANG = "fr";
   function ab(p){ return (!p || p.charAt(0)==="/" || /^https?:/.test(p)) ? p : "/"+p.replace(/^\.?\//,""); }
   function T(o,k){ return LANG==="fr" ? (o[k+"_fr"]||o[k+"_en"]||"") : (o[k+"_en"]||o[k+"_fr"]||""); }

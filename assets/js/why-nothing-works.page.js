@@ -1,4 +1,4 @@
-var EBOOK = {"slug": "why-nothing-works", "img_fr": "assets/why-nothing-works-fr.webp", "img_en": "assets/why-nothing-works-en.webp", "url_fr": "https://schicgirl.gumroad.com/l/why-nothing-is-working", "url_en": "https://schicgirl.gumroad.com/l/why-nothing-is-working", "price_fr": "13 $", "price_en": "$13", "price_cfa": "≈ 8 000 FCFA", "cta_fr": "Obtenir le guide →", "cta_en": "Get the guide →"};
+var EBOOK = {"slug": "why-nothing-works", "img_fr": "assets/why-nothing-works-fr.webp", "img_en": "assets/why-nothing-works-en.webp", "url_fr": "/guides-achat/?lang=fr#produit", "url_en": "/guides-achat/?lang=en#produit", "price_fr": "13 $", "price_en": "$13", "price_cfa": "≈ 8 000 FCFA", "cta_fr": "Obtenir le guide →", "cta_en": "Get the guide →"};
   var LANG = "fr";
   function ab(p){ return (!p || p.charAt(0)==="/" || /^https?:/.test(p)) ? p : "/"+p.replace(/^\.?\//,""); }
   function T(o,k){ return LANG==="fr" ? (o[k+"_fr"]||o[k+"_en"]||"") : (o[k+"_en"]||o[k+"_fr"]||""); }
