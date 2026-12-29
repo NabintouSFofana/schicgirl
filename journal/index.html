@@ -29,6 +29,7 @@
   .lede{font-size:17px}
   .apercu{display:block;width:min(230px,62%);height:auto;margin:0 auto 20px;border-radius:10px;border:1px solid var(--stroke);box-shadow:var(--shadow)}
   .bouton{display:block;text-decoration:none;text-align:center;font-size:16px;text-transform:none;letter-spacing:.01em;padding:17px 18px;background:#2d1a0e}
+  .anglais{margin-top:12px;background:#fffaf3;color:#2d1a0e;border:1.5px solid var(--gold);box-shadow:none}
   .note{font-size:14px;line-height:1.55}
   .label{font-size:12px;letter-spacing:.14em;color:#8a5a1c}
   .texte{font-size:16px;margin:0 4px 14px}
@@ -53,9 +54,11 @@
     <p class="lede">Un journal pour noter tes soins, comparer tes essais et écrire la routine qui te convient.</p>
     <div class="card">
       <img class="apercu" src="apercu.webp" width="796" height="1030" alt="Première page du journal : Mon point de départ, avec des cases à remplir">
-      <a class="cta bouton" id="pdf" href="Schicgirl-Journal-Ma-routine-a-moi.pdf">Télécharger le journal</a>
+      <a class="cta bouton" id="pdf" href="Schicgirl-Journal-Ma-routine-a-moi.pdf">Télécharger le journal en français</a>
+      <a class="cta bouton anglais" lang="en" href="Schicgirl-Journal-My-own-routine-EN.pdf">Download the journal in English</a>
       <p class="note">PDF gratuit de 6 pages (0,8 Mo). Remplis-le sur ton téléphone ou imprime-le.</p>
       <p class="note">Rien ne s’ouvre ? Ouvre cette page dans Chrome ou Safari, puis appuie encore sur le bouton.</p>
+      <p class="note" lang="en">Free 6-page PDF. If nothing opens, open this page in Chrome or Safari and tap the button again.</p>
     </div>
   </section>
 
@@ -126,9 +129,9 @@ Une coiffure douloureuse se desserre ou se retire tout de suite. En cas de chute
 </main>
 <script>
 (function(){
-  var lien=document.getElementById('pdf');
+  var liens=document.querySelectorAll('.bouton');
   // Dans Facebook, Messenger et Instagram, on laisse le PDF s'ouvrir normalement.
-  if(!/FBAN|FBAV|FB_IAB|Messenger|Instagram/i.test(navigator.userAgent)) lien.setAttribute('download','');
+  if(!/FBAN|FBAV|FB_IAB|Messenger|Instagram/i.test(navigator.userAgent)) liens.forEach(function(a){a.setAttribute('download','');});
   var bloc=document.getElementById('modele'),etat=document.getElementById('etat');
   function choisir(){var r=document.createRange();r.selectNodeContents(bloc);var s=getSelection();s.removeAllRanges();s.addRange(r);}
   function ok(){etat.textContent='C’est copié. Colle-le dans tes notes.';}
