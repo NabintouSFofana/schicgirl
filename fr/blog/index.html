@@ -82,7 +82,12 @@
       "url": "https://schicgirl.me/assets/logo2.png"
     }
   }
-}</script></head>
+}</script><style>
+  /* Menu a 10 liens : plus de largeur, et « Rejoindre » laisse la place sur les petits ecrans d'ordinateur. */
+  @media(min-width:1241px){.nav-in{max-width:1320px;gap:14px}.nav-links{gap:0}.nav-links a{padding:9px 8px}}
+  @media(min-width:1241px) and (max-width:1379px){.nav .nav-cta{display:none}}
+</style>
+</head>
 <body>
 
 <div class="topstrip">
@@ -100,6 +105,7 @@
       <a href="/index.html" data-fr="Accueil">Accueil</a>
       <a href="/shop.html" data-fr="Guides">Guides</a>
       <a href="/fr/produits/" data-fr="Produits">Produits</a>
+      <a href="/t-shirts/" data-fr="T-shirts">T-shirts</a>
       <a href="/activites.html" data-fr="Activités">Activités</a>
       <a href="/bd/" data-fr="BD">BD</a>
       <a href="/fr/le-cercle/" data-fr="Le Cercle">Le Cercle</a>

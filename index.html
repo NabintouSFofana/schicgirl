@@ -56,6 +56,11 @@
   "description":"Schicgirl aide les femmes aux cheveux crépus Type 4 à comprendre la sécheresse, construire une routine et choisir des produits fiables."
 }
 </script>
+<style>
+  /* Menu a 10 liens : plus de largeur, et « Rejoindre » laisse la place sur les petits ecrans d'ordinateur. */
+  @media(min-width:1241px){.nav-in{max-width:1320px;gap:14px}.nav-links{gap:0}.nav-links a{padding:9px 8px}}
+  @media(min-width:1241px) and (max-width:1379px){.nav .nav-cta{display:none}}
+</style>
 </head>
 <body>
 
@@ -79,6 +84,7 @@
       <a href="shop.html" data-fr="Guides"        data-en="Guides">Guides</a>
       <a href="products.html" data-fr="Produits" data-en="Products">Produits</a>
       <a href="defi/" data-defi-lien hidden data-fr="Défi 30 jours" data-en="30-day challenge">Défi 30 jours</a>
+      <a href="/t-shirts/" data-fr="T-shirts" data-en="T-shirts">T-shirts</a>
       <a href="activites.html" data-fr="Activités" data-en="Activities">Activités</a>
       <a href="bd/" data-fr="BD" data-en="Comic">BD</a>
       <a href="le-cercle.html"         data-fr="Le Cercle"        data-en="The Circle">Le Cercle</a>
@@ -201,6 +207,30 @@
           </div>
         </div>
       </article>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════ LE JOURNAL GRATUIT ═══════════ -->
+<section class="section-sm" id="journal">
+  <div class="wrap">
+    <div class="band reveal">
+      <div class="band-grid">
+        <div>
+          <span class="eyebrow" data-fr="Gratuit · Le journal" data-en="Free · The journal">Gratuit · Le journal</span>
+          <h2 style="margin:10px 0 12px" data-fr="Ma routine à moi" data-en="My own routine">Ma routine à moi</h2>
+          <p data-fr="Un journal de 6 pages pour noter tes soins, comparer tes essais et écrire la routine qui te convient. À remplir sur ton téléphone ou à imprimer."
+             data-en="A 6-page journal to note your hair care, compare what you try and write the routine that suits you. Fill it in on your phone or print it.">
+            Un journal de 6 pages pour noter tes soins, comparer tes essais et écrire la routine qui te convient. À remplir sur ton téléphone ou à imprimer.</p>
+        </div>
+        <div style="text-align:center">
+          <img src="journal/apercu.webp" data-fr-attr="alt:Première page du journal Ma routine à moi" data-en-attr="alt:First page of the journal, in French"
+               alt="Première page du journal Ma routine à moi" width="796" height="1030" loading="lazy" decoding="async"
+               style="display:block;max-width:170px;height:auto;margin:0 auto 18px;border-radius:10px;box-shadow:0 10px 30px -12px rgba(60,38,24,.5)">
+          <a class="btn btn-gold btn-lg btn-block" href="/journal/"
+             data-fr="Ouvrir le journal gratuit" data-en="Open the free journal">Ouvrir le journal gratuit</a>
+        </div>
+      </div>
     </div>
   </div>
 </section>

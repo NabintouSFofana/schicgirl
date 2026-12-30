@@ -293,6 +293,11 @@
     .cxform input,.cxform textarea{font-size:16px}
   }
 </style>
+<style>
+  /* Menu a 10 liens : plus de largeur, et « Rejoindre » laisse la place sur les petits ecrans d'ordinateur. */
+  @media(min-width:1241px){.nav-in{max-width:1320px;gap:14px}.nav-links{gap:0}.nav-links a{padding:9px 8px}}
+  @media(min-width:1241px) and (max-width:1379px){.nav .nav-cta{display:none}}
+</style>
 </head>
 <body>
 
@@ -311,6 +316,7 @@
       <a href="index.html"     data-fr="Accueil"   data-en="Home">Accueil</a>
       <a href="shop.html"      data-fr="Guides"    data-en="Guides">Guides</a>
       <a href="products.html"  data-fr="Produits"  data-en="Products">Produits</a>
+      <a href="/t-shirts/" data-fr="T-shirts" data-en="T-shirts">T-shirts</a>
       <a href="activites.html" class="on" data-fr="Activités" data-en="Activities">Activités</a>
       <a href="bd/" data-fr="BD" data-en="Comic">BD</a>
       <a href="le-cercle.html" data-fr="Le Cercle" data-en="The Circle">Le Cercle</a>
